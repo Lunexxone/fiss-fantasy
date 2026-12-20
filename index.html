@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rimbara — Isometric Pixel Survival</title>
+  <style>
+    :root {
+      --bg-dark: #141013;
+      --panel-bg: #1b161a;
+      --panel-bg-alt: #261f24;
+      --border-light: #f2e8cf;
+      --border-mid: #a69578;
+      --border-dark: #0b080a;
+      --text-main: #f2e8cf;
+      --text-dim: #b8aa90;
+      --hp-color: #d94a4a;
+      --hunger-color: #e08a36;
+      --energy-color: #5ab552;
+      --accent-gold: #f4c542;
+      --accent-cyan: #5fb4c9;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+      image-rendering: pixelated;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0e0b0d;
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+    }
+
+    /* Retro Double-Border Pixel Panel */
+    .pixel-box {
+      background: var(--panel-bg);
+      border: 2px solid var(--border-light);
+      outline: 2px solid var(--border-dark);
+      box-shadow:
+        inset 0 0 0 2px var(--border-dark),
+        inset 0 0 0 3px var(--border-mid),
+        0 4px 0 rgba(0, 0, 0, 0.65);
+      padding: 8px 10px;
+      border-radius: 0;
+    }
+
+    .pixel-btn {
+      background: var(--panel-bg-alt);
+      color: var(--text-main);
+      border: 2px solid var(--border-light);
+      outline: 1px solid var(--border-dark);
+      box-shadow: inset 0 0 0 1px var(--border-mid);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      background: #382e35;
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pixel-btn.active {
+      background: #3d3320;
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* HUD Layout */
+    #hud-top-left {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 220px;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .stat-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      width: 34px;
+      color: var(--text-main);
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .stat-bar-bg {
+      flex: 1;
+      height: 10px;
+      background: #0d0a0c;
+      border: 1px solid var(--border-mid);
+      position: relative;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.12s steps(10);
+    }
+
+    .stat-val {
+      width: 28px;
+      text-align: right;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    #hud-top-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    #time-panel {
+      font-size: 12px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    #controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: flex-end;
+    }
+
+    /* Hotbar & Inventory Bottom */
+    #hud-bottom {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    #action-hint {
+      font-size: 11px;
+      background: rgba(20, 16, 19, 0.88);
+      border: 1px solid var(--border-mid);
+      padding: 3px 8px;
+      color: var(--accent-gold);
+      text-shadow: 1px 1px 0 #000;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #hotbar {
+      display: flex;
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .slot {
+      width: 48px;
+      height: 48px;
+      background: #120e11;
+      border: 2px solid var(--border-mid);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .slot:hover {
+      border-color: var(--border-light);
+    }
+
+    .slot.selected {
+      border-color: var(--accent-gold);
+      background: #2b2316;
+      box-shadow: inset 0 0 0 1px var(--accent-gold);
+    }
+
+    .slot-key {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+
+    .slot-count {
+      position: absolute;
+      bottom: 1px;
+      right: 3px;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--text-main);
+      text-shadow: 1px 1px 0 #000;
+    }
+
+    .slot-name {
+      font-size: 9px;
+      color: var(--text-dim);
+      margin-top: 2px;
+      text-align: center;
+      line-height: 1;
+    }
+
+    /* Crafting Modal */
+    #craft-modal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(440px, 92vw);
+      max-height: 78vh;
+      overflow-y: auto;
+      z-index: 25;
+      display: none;
+    }
+
+    #craft-modal.open {
+      display: block;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border-mid);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      color: var(--accent-gold);
+    }
+
+    .recipe-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px;
+      margin-bottom: 6px;
+      background: #120e11;
+      border: 1px solid var(--border-mid);
+    }
+
+    .recipe-info {
+      flex: 1;
+    }
+
+    .recipe-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .recipe-desc {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .recipe-cost {
+      font-size: 11px;
+      color: var(--accent-cyan);
+      margin-top: 3px;
+    }
+
+    /* Undertale-style Dialog / Toast Log */
+    #dialog-box {
+      position: absolute;
+      bottom: 88px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(480px, 90vw);
+      z-index: 20;
+      display: none;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    #dialog-box.visible {
+      display: block;
+    }
+
+    /* Help / Controls Overlay */
+    #help-box {
+      position: absolute;
+      top: 96px;
+      left: 10px;
+      width: 220px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-dim);
+      z-index: 9;
+      display: none;
+    }
+
+    #help-box.open {
+      display: block;
+    }
+
+    /* Mobile Touch Controls */
+    #touch-controls {
+      position: absolute;
+      bottom: 84px;
+      left: 12px;
+      right: 12px;
+      display: none;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    @media (pointer: coarse) {
+      #touch-controls {
+        display: flex;
+      }
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(3, 38px);
+      gap: 2px;
+      pointer-events: auto;
+    }
+
+    .dpad-btn {
+      background: rgba(27, 22, 26, 0.8);
+      border: 2px solid var(--border-mid);
+      color: var(--text-main);
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dpad-btn:active {
+      background: #3d3320;
+      border-color: var(--accent-gold);
+    }
+
+    .touch-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD Top Left: Survival Stats -->
+    <div id="hud-top-left" class="pixel-box">
+      <div class="stat-row">
+        <span class="stat-label">HP</span>
+        <div class="stat-bar-bg">
+          <div id="bar-hp" class="stat-bar-fill" style="background: var(--hp-color);"></div>
+        </div>
+        <span id="val-hp" class="stat-val">100</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">LPR</span>
+        <div class="stat-bar-bg">
+          <div id="bar-hunger" class="stat-bar-fill" style="background: var(--hunger-color);"></div>
+        </div>
+        <span id="val-hunger" class="stat-val">100</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">NRG</span>
+        <div class="stat-bar-bg">
+          <div id="bar-energy" class="stat-bar-fill" style="background: var(--energy-color);"></div>
+        </div>
+        <span id="val-energy" class="stat-val">100</span>
+      </div>
+    </div>
+
+    <!-- HUD Top Right: Time & Quick Toggles -->
+    <div id="hud-top-right">
+      <div id="time-panel" class="pixel-box">
+        <span id="day-label">HARI 1</span>
+        <span id="phase-label" style="color: var(--accent-gold);">SIANG</span>
+        <span id="clock-label" style="color: var(--text-dim);">08:00</span>
+      </div>
+      <div id="controls-bar">
+        <button id="btn-craft" class="pixel-btn" title="Buka Menu Crafting [C]">Craft [C]</button>
+        <button id="btn-enemies" class="pixel-btn active" title="Aktifkan/Matikan Musuh Malam [N]">Musuh: ON</button>
+        <button id="btn-audio" class="pixel-btn active" title="Suara Chiptune [M]">Audio: ON</button>
+        <button id="btn-help" class="pixel-btn" title="Bantuan Kontrol [H]">?</button>
+        <button id="btn-reset" class="pixel-btn" title="Reset Dunia">Reset</button>
+      </div>
+    </div>
+
+    <!-- Help Panel -->
+    <div id="help-box" class="pixel-box">
+      <div style="color: var(--accent-gold); font-weight: bold; margin-bottom: 4px;">KONTROL RIMBARA</div>
+      <div><b>WASD / Panah</b>: Gerak 8 arah</div>
+      <div><b>Shift</b>: Lari cepat</div>
+      <div><b>Spasi / E / Klik</b>: Tebang / Tambang / Serang / Pasang</div>
+      <div><b>1 - 6</b>: Pilih slot / Makan buah</div>
+      <div><b>C</b>: Menu Crafting</div>
+      <div><b>Esc / Klik Kanan</b>: Batal pasang</div>
+      <div style="margin-top:4px; color: var(--accent-cyan);">Auto-save ke localStorage aktif.</div>
+    </div>
+
+    <!-- Dialog / Notification Box -->
+    <div id="dialog-box" class="pixel-box">
+      <span id="dialog-text">* Selamat datang di Rimbara!</span>
+    </div>
+
+    <!-- HUD Bottom: Hint + Hotbar -->
+    <div id="hud-bottom">
+      <div id="action-hint">WASD gerak | Spasi/Klik tebang/tambang | [C] Craft</div>
+      <div id="hotbar" class="pixel-box"></div>
+    </div>
+
+    <!-- Crafting Modal -->
+    <div id="craft-modal" class="pixel-box">
+      <div class="modal-header">
+        <span>* MEJA CRAFTING</span>
+        <button id="btn-close-craft" class="pixel-btn">Tutup [Esc]</button>
+      </div>
+      <div id="recipe-list"></div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls">
+      <div class="dpad">
+        <div></div>
+        <button class="dpad-btn" data-dir="up">▲</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="left">◀</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="right">▶</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="down">▼</button>
+        <div></div>
+      </div>
+      <div class="touch-actions">
+        <button id="touch-act" class="pixel-btn" style="padding: 12px 16px; font-size: 13px;">AKSI</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    // ============================================================================
+    // 1. KONFIGURASI, PALET WARNA & AUDIO (Web Audio API)
+    // ============================================================================
+    const CONFIG = {
+      // Resolusi internal pixel-art (di-scale crisp ke ukuran layar)
+      PIXEL_SCALE: 3, // 1 pixel logika = 3x3 pixel layar (diubah dinamis agar pas)
+      TILE_W: 32,
+      TILE_H: 16,
+      WORLD_SIZE: 40, // 40x40 tile isometrik
+      DAY_LENGTH_SEC: 140, // Durasi 1 hari penuh (detik)
+      SAVE_KEY: 'rimbara_iso_survival_v1',
+      SAVE_INTERVAL_MS: 4000
+    };
+
+    const PALETTE = {
+      outline: '#161114',
+      grass1: '#4d7835',
+      grass2: '#5c8b41',
+      grass3: '#3f632b',
+      grassSideL: '#365424',
+      grassSideR: '#29401b',
+      dirt1: '#69462b',
+      dirt2: '#573821',
+      dirtSideL: '#422917',
+      dirtSideR: '#301d10',
+      stoneTile1: '#707580',
+      stoneTile2: '#5f646e',
+      stoneSideL: '#4a4e57',
+      stoneSideR: '#383b42',
+      water1: '#356885',
+      water2: '#4682a3',
+      waterFoam: '#8ecae6',
+      sand1: '#c49d68',
+      sand2: '#b08954',
+      woodDark: '#4a2c18',
+      woodMid: '#734828',
+      woodLight: '#99653c',
+      leafDark: '#264720',
+      leafMid: '#3a6b2e',
+      leafLight: '#589442',
+      rockDark: '#4a4d57',
+      rockMid: '#737885',
+      rockLight: '#9ea4b3',
+      oreGold: '#e8a838',
+      berryRed: '#d93848',
+      berryHighlight: '#ff7a85',
+      fireRed: '#e84a27',
+      fireOrange: '#f59527',
+      fireYellow: '#ffe159',
+      playerSkin: '#f2c199',
+      playerHair: '#3b2419',
+      playerTunic: '#c9513c',
+      playerPants: '#384663',
+      enemySlime: '#8b3e9e',
+      enemySlimeLight: '#b964cf',
+      enemyTelegraph: '#ff3b3b'
+    };
+
+    // Chiptune SFX sederhana menggunakan Web Audio API
+    const AudioSys = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      playTone(freq, duration, type = 'square', gainVal = 0.06, slideTo = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + duration);
+        }
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      step() {
+        this.playTone(110 + Math.random() * 25, 0.045, 'triangle', 0.025, 70);
+      },
+      chop() {
+        this.playTone(180, 0.08, 'square', 0.06, 65);
+      },
+      mine() {
+        this.playTone(540 + Math.random() * 120, 0.07, 'square', 0.05, 320);
+      },
+      pickup() {
+        this.playTone(440, 0.07, 'square', 0.05, 660);
+        setTimeout(() => this.playTone(660, 0.09, 'square', 0.05, 880), 55);
+      },
+      craft() {
+        [392, 523, 659].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, 0.09, 'square', 0.05), idx * 65);
+        });
+      },
+      eat() {
+        this.playTone(300, 0.06, 'triangle', 0.06, 420);
+        setTimeout(() => this.playTone(380, 0.07, 'triangle', 0.06, 520), 80);
+      },
+      hurt() {
+        this.playTone(160, 0.16, 'sawtooth', 0.07, 55);
+      },
+      place() {
+        this.playTone(220, 0.09, 'square', 0.05, 140);
+      }
+    };
+
+    // ============================================================================
+    // 2. RENDERER ISOMETRIK & PROCEDURAL PIXEL SPRITES
+    // ============================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    // Offscreen buffer untuk cahaya malam (radial pixel-art lighting)
+    const lightCanvas = document.createElement('canvas');
+    const lightCtx = lightCanvas.getContext('2d');
+
+    let viewW = 480;
+    let viewH = 270;
+
+    function resizeCanvas() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      // Hitung skala bulat agar pixel tetap kotak tajam
+      const scale = Math.max(2, Math.min(4, Math.floor(Math.min(w / 320, h / 200))));
+      viewW = Math.max(240, Math.floor(w / scale));
+      viewH = Math.max(180, Math.floor(h / scale));
+      canvas.width = viewW;
+      canvas.height = viewH;
+      lightCanvas.width = viewW;
+      lightCanvas.height = viewH;
+      ctx.imageSmoothingEnabled = false;
+      lightCtx.imageSmoothingEnabled = false;
+    }
+
+    // Proyeksi Isometrik 2:1 (world grid -> screen pixel)
+    function worldToIso(wx, wy) {
+      return {
+        x: Math.round((wx - wy) * (CONFIG.TILE_W / 2)),
+        y: Math.round((wx + wy) * (CONFIG.TILE_H / 2))
+      };
+    }
+
+    // Kebalikan Proyeksi Isometrik (screen pixel -> world grid)
+    function isoToWorld(ix, iy) {
+      const halfW = CONFIG.TILE_W / 2;
+      const halfH = CONFIG.TILE_H / 2;
+      const wx = (ix / halfW + iy / halfH) / 2;
+      const wy = (iy / halfH - ix / halfW) / 2;
+      return { x: wx, y: wy };
+    }
+
+    // Helper membuat kanvas sprite pixel-art tanpa anti-aliasing
+    function createSprite(w, h, drawFn) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const sctx = c.getContext('2d');
+      sctx.imageSmoothingEnabled = false;
+      drawFn(sctx, w, h);
+      return c;
+    }
+
+    // Menggambar 1 piksel kotak tajam
+    function px(sctx, x, y, color, w = 1, h = 1) {
+      sctx.fillStyle = color;
+      sctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    // Menggambar diamond isometrik 2:1 piksel demi piksel (bebas anti-aliasing)
+    function drawIsoDiamond(sctx, cx, topY, halfW, halfH, fillFn, borderColor = null) {
+      for (let row = 0; row < halfH * 2; row++) {
+        const dist = row < halfH ? row : (halfH * 2 - 1 - row);
+        const span = Math.floor(((dist + 1) / halfH) * halfW);
+        const startX = cx - span;
+        const width = span * 2;
+        for (let col = 0; col < width; col++) {
+          const isEdge = row === 0 || row === halfH * 2 - 1 || col === 0 || col === width - 1;
+          if (isEdge && borderColor) {
+            sctx.fillStyle = borderColor;
+          } else {
+            sctx.fillStyle = fillFn(col - span, row, isEdge);
+          }
+          sctx.fillRect(startX + col, topY + row, 1, 1);
+        }
+      }
+    }
+
+    // Cache semua sprite prosedural
+    const SPRITES = {};
+
+    function buildProceduralSprites() {
+      // 1. Tile Rumput (2 variasi)
+      for (let v = 0; v < 2; v++) {
+        SPRITES[`tile_grass_${v}`] = createSprite(32, 20, (s) => {
+          drawIsoDiamond(s, 16, 0, 16, 8, (dx, dy) => {
+            const hash = Math.abs((dx * 17 + dy * 31 + v * 13) % 19);
+            if (hash === 0) return PALETTE.grass3;
+            if (hash === 1 || hash === 2) return PALETTE.grass2;
+            return PALETTE.grass1;
+          });
+          // Sisi tebal 4px di bawah diamond
+          for (let i = 0; i < 16; i++) {
+            const yBase = 8 + Math.floor(i / 2);
+            px(s, i, yBase, PALETTE.grassSideL, 1, 4);
+            px(s, 31 - i, yBase, PALETTE.grassSideR, 1, 4);
+          }
+        });
+      }
+
+      // 2. Tile Tanah
+      SPRITES.tile_dirt = createSprite(32, 20, (s) => {
+        drawIsoDiamond(s, 16, 0, 16, 8, (dx, dy) => {
+          return (Math.abs(dx * 7 + dy * 13) % 7 === 0) ? PALETTE.dirt2 : PALETTE.dirt1;
+        });
+        for (let i = 0; i < 16; i++) {
+          const yBase = 8 + Math.floor(i / 2);
+          px(s, i, yBase, PALETTE.dirtSideL, 1, 4);
+          px(s, 31 - i, yBase, PALETTE.dirtSideR, 1, 4);
+        }
+      });
+
+      // 3. Tile Batu
+      SPRITES.tile_stone = createSprite(32, 20, (s) => {
+        drawIsoDiamond(s, 16, 0, 16, 8, (dx, dy) => {
+          return (Math.abs(dx * 11 + dy * 5) % 6 === 0) ? PALETTE.stoneTile2 : PALETTE.stoneTile1;
+        });
+        for (let i = 0; i < 16; i++) {
+          const yBase = 8 + Math.floor(i / 2);
+          px(s, i, yBase, PALETTE.stoneSideL, 1, 4);
+          px(s, 31 - i, yBase, PALETTE.stoneSideR, 1, 4);
+        }
+      });
+
+      // 4. Tile Air (2 frame animasi)
+      for (let f = 0; f < 2; f++) {
+        SPRITES[`tile_water_${f}`] = createSprite(32, 20, (s) => {
+          drawIsoDiamond(s, 16, 2, 16, 8, (dx, dy) => {
+            const wave = (dx + dy + f * 4) % 9 === 0;
+            if (wave && Math.abs(dx) < 9) return PALETTE.waterFoam;
+            return ((dx + dy + f) % 4 === 0) ? PALETTE.water2 : PALETTE.water1;
+          });
+        });
+      }
+
+      // 5. Pohon Oak & Pinus dengan outline gelap tipis
+      SPRITES.tree_oak = createSprite(28, 38, (s) => {
+        // Batang
+        px(s, 11, 22, PALETTE.outline, 6, 14);
+        px(s, 12, 23, PALETTE.woodMid, 4, 12);
+        px(s, 12, 23, PALETTE.woodDark, 1, 12);
+        // Tajuk daun berlapis + outline
+        const blobs = [
+          [14, 14, 11, PALETTE.outline],
+          [14, 14, 10, PALETTE.leafDark],
+          [13, 12, 8, PALETTE.leafMid],
+          [12, 9, 5, PALETTE.leafLight],
+          [18, 15, 5, PALETTE.leafMid]
+        ];
+        blobs.forEach(([cx, cy, r, col]) => {
+          for (let y = -r; y <= r; y++) {
+            for (let x = -r; x <= r; x++) {
+              if (x * x + y * y <= r * r) px(s, cx + x, cy + y, col);
+            }
+          }
+        });
+      });
+
+      SPRITES.tree_pine = createSprite(24, 40, (s) => {
+        // Batang
+        px(s, 10, 26, PALETTE.outline, 4, 12);
+        px(s, 11, 27, PALETTE.woodDark, 2, 10);
+        // Segitiga bertingkat
+        const tiers = [
+          { top: 2, h: 12, baseW: 7 },
+          { top: 10, h: 12, baseW: 9 },
+          { top: 18, h: 12, baseW: 11 }
+        ];
+        tiers.forEach((t) => {
+          for (let row = 0; row < t.h; row++) {
+            const w = Math.max(1, Math.floor((row / t.h) * t.baseW));
+            px(s, 12 - w - 1, t.top + row, PALETTE.outline, (w + 1) * 2, 1);
+            px(s, 12 - w, t.top + row, row < t.h / 2 ? PALETTE.leafLight : PALETTE.leafMid, w, 1);
+            px(s, 12, t.top + row, PALETTE.leafDark, w, 1);
+          }
+        });
+      });
+
+      // 6. Batu & Bijih
+      SPRITES.rock = createSprite(22, 18, (s) => {
+        px(s, 4, 6, PALETTE.outline, 14, 10);
+        px(s, 6, 4, PALETTE.outline, 10, 12);
+        px(s, 5, 7, PALETTE.rockDark, 12, 8);
+        px(s, 7, 5, PALETTE.rockMid, 8, 8);
+        px(s, 8, 6, PALETTE.rockLight, 4, 3);
+      });
+
+      SPRITES.ore = createSprite(22, 18, (s) => {
+        s.drawImage(SPRITES.rock, 0, 0);
+        px(s, 8, 9, PALETTE.oreGold, 2, 2);
+        px(s, 12, 7, PALETTE.oreGold, 2, 2);
+        px(s, 10, 12, PALETTE.oreGold, 2, 1);
+      });
+
+      // 7. Semak Buah & Rumput Tinggi (Serat)
+      SPRITES.bush = createSprite(20, 18, (s) => {
+        px(s, 3, 5, PALETTE.outline, 14, 11);
+        px(s, 5, 3, PALETTE.outline, 10, 13);
+        px(s, 4, 6, PALETTE.leafDark, 12, 9);
+        px(s, 6, 4, PALETTE.leafMid, 8, 8);
+        px(s, 7, 5, PALETTE.leafLight, 4, 3);
+        // Buah merah
+        px(s, 6, 8, PALETTE.berryRed, 2, 2);
+        px(s, 11, 7, PALETTE.berryRed, 2, 2);
+        px(s, 9, 11, PALETTE.berryRed, 2, 2);
+        px(s, 6, 8, PALETTE.berryHighlight, 1, 1);
+        px(s, 11, 7, PALETTE.berryHighlight, 1, 1);
+      });
+
+      SPRITES.fiber = createSprite(16, 14, (s) => {
+        px(s, 4, 6, PALETTE.outline, 2, 7);
+        px(s, 7, 3, PALETTE.outline, 2, 10);
+        px(s, 10, 5, PALETTE.outline, 2, 8);
+        px(s, 4, 7, PALETTE.leafLight, 1, 5);
+        px(s, 7, 4, PALETTE.leafLight, 1, 8);
+        px(s, 10, 6, PALETTE.leafMid, 1, 6);
+      });
+
+      // 8. Struktur Bangunan: Campfire (2 frame), Torch, Workbench, Shelter, Wall
+      for (let f = 0; f < 2; f++) {
+        SPRITES[`campfire_${f}`] = createSprite(20, 20, (s) => {
+          // Batu melingkar
+          px(s, 3, 12, PALETTE.outline, 14, 6);
+          px(s, 4, 13, PALETTE.rockMid, 12, 4);
+          px(s, 6, 12, PALETTE.woodDark, 8, 3);
+          // Api animasi
+          const offset = f === 0 ? 0 : 1;
+          px(s, 7, 6 - offset, PALETTE.fireRed, 6, 7);
+          px(s, 8, 4 + offset, PALETTE.fireOrange, 4, 7);
+          px(s, 9, 7, PALETTE.fireYellow, 2, 4);
+        });
+
+        SPRITES[`torch_${f}`] = createSprite(12, 22, (s) => {
+          px(s, 5, 9, PALETTE.outline, 2, 12);
+          px(s, 5, 10, PALETTE.woodMid, 2, 10);
+          px(s, 4, 4 - f, PALETTE.fireOrange, 4, 5);
+          px(s, 5, 5, PALETTE.fireYellow, 2, 3);
+        });
+      }
+
+      SPRITES.workbench = createSprite(24, 22, (s) => {
+        px(s, 3, 8, PALETTE.outline, 18, 12);
+        px(s, 4, 9, PALETTE.woodLight, 16, 4);
+        px(s, 4, 13, PALETTE.woodDark, 16, 2);
+        // Kaki meja
+        px(s, 5, 15, PALETTE.woodMid, 3, 5);
+        px(s, 16, 15, PALETTE.woodMid, 3, 5);
+        // Perkakas di atas meja
+        px(s, 7, 10, PALETTE.rockLight, 4, 2);
+        px(s, 14, 10, PALETTE.oreGold, 3, 2);
+      });
+
+      SPRITES.shelter = createSprite(36, 36, (s) => {
+        // Badan pondok
+        px(s, 5, 15, PALETTE.outline, 26, 18);
+        px(s, 6, 16, PALETTE.woodMid, 24, 16);
+        // Pintu
+        px(s, 14, 21, PALETTE.outline, 8, 11);
+        px(s, 15, 22, PALETTE.woodDark, 6, 10);
+        // Jendela hangat
+        px(s, 8, 20, PALETTE.outline, 4, 5);
+        px(s, 9, 21, PALETTE.fireYellow, 2, 3);
+        // Atap segitiga
+        for (let r = 0; r < 14; r++) {
+          const w = 4 + r * 2;
+          px(s, 18 - w / 2 - 1, 2 + r, PALETTE.outline, w + 2, 1);
+          px(s, 18 - w / 2, 2 + r, r % 2 === 0 ? '#8c3b32' : '#732e26', w, 1);
+        }
+      });
+
+      SPRITES.wall = createSprite(22, 22, (s) => {
+        px(s, 4, 6, PALETTE.outline, 14, 14);
+        px(s, 5, 7, PALETTE.woodMid, 12, 12);
+        px(s, 5, 10, PALETTE.woodDark, 12, 2);
+        px(s, 5, 15, PALETTE.woodDark, 12, 2);
+      });
+
+      // 9. Karakter Player (2 frame jalan + hadap kanan/kiri)
+      for (let f = 0; f < 2; f++) {
+        SPRITES[`player_${f}`] = createSprite(16, 22, (s) => {
+          // Outline tubuh
+          px(s, 4, 2, PALETTE.outline, 8, 18);
+          // Rambut & Kepala
+          px(s, 5, 3, PALETTE.playerHair, 6, 3);
+          px(s, 5, 6, PALETTE.playerSkin, 6, 4);
+          px(s, 6, 7, PALETTE.outline, 1, 1); // Mata kiri
+          px(s, 9, 7, PALETTE.outline, 1, 1); // Mata kanan
+          // Tunik hangat
+          px(s, 5, 10, PALETTE.playerTunic, 6, 5);
+          // Kaki animasi
+          const lOff = f === 0 ? 0 : 1;
+          const rOff = f === 0 ? 1 : 0;
+          px(s, 5, 15 + lOff, PALETTE.playerPants, 2, 4 - lOff);
+          px(s, 9, 15 + rOff, PALETTE.playerPants, 2, 4 - rOff);
+        });
+      }
+
+      // 10. Musuh Malam: Shadow Slime (normal & telegraph)
+      for (let t = 0; t < 2; t++) {
+        SPRITES[`slime_${t}`] = createSprite(16, 14, (s) => {
+          const bodyCol = t === 1 ? PALETTE.enemyTelegraph : PALETTE.enemySlime;
+          const hiCol = t === 1 ? '#ff9e9e' : PALETTE.enemySlimeLight;
+          px(s, 2, 4, PALETTE.outline, 12, 9);
+          px(s, 4, 2, PALETTE.outline, 8, 11);
+          px(s, 3, 5, bodyCol, 10, 7);
+          px(s, 5, 3, bodyCol, 6, 8);
+          px(s, 5, 4, hiCol, 2, 2);
+          // Mata menyala
+          px(s, 5, 7, '#fff275', 2, 2);
+          px(s, 9, 7, '#fff275', 2, 2);
+        });
+      }
+    }
+
+    // ============================================================================
+    // 3. WORLD GEN (Generator Peta & Resource)
+    // ============================================================================
+    const World = {
+      tiles: [], // 2D array: 'grass0', 'grass1', 'dirt', 'stone', 'water'
+      objects: [], // Pohon, batu, semak, serat, bangunan
+      seed: Math.floor(Math.random() * 100000),
+
+      // Pseudo-random deterministik
+      hash(x, y) {
+        let n = Math.sin(x * 127.1 + y * 311.7 + this.seed * 0.13) * 43758.5453123;
+        return n - Math.floor(n);
+      },
+
+      generate(keepSeed = false) {
+        if (!keepSeed) this.seed = Math.floor(Math.random() * 100000);
+        this.tiles = [];
+        this.objects = [];
+
+        const mid = Math.floor(CONFIG.WORLD_SIZE / 2);
+
+        for (let y = 0; y < CONFIG.WORLD_SIZE; y++) {
+          const row = [];
+          for (let x = 0; x < CONFIG.WORLD_SIZE; x++) {
+            const distFromCenter = Math.hypot(x - mid, y - mid);
+            const n = this.hash(x, y);
+            const lakeNoise = this.hash(Math.floor(x / 3), Math.floor(y / 3));
+
+            let tileType = n > 0.5 ? 'grass0' : 'grass1';
+            // Area camp awal aman & rata
+            if (distFromCenter < 3.5) {
+              tileType = distFromCenter < 1.8 ? 'dirt' : 'grass0';
+            } else if (x === 0 || y === 0 || x === CONFIG.WORLD_SIZE - 1 || y === CONFIG.WORLD_SIZE - 1) {
+              tileType = 'water';
+            } else if (lakeNoise > 0.88 && distFromCenter > 7) {
+              tileType = 'water';
+            } else if (n < 0.08) {
+              tileType = 'stone';
+            } else if (n > 0.92) {
+              tileType = 'dirt';
+            }
+            row.push(tileType);
+
+            // Spawn resource alami di tile non-air & di luar spawn tengah
+            if (tileType !== 'water' && distFromCenter >= 3.2) {
+              const r = this.hash(x + 17, y + 43);
+              if (tileType === 'stone' && r < 0.45) {
+                this.objects.push({
+                  id: `obj_${x}_${y}`,
+                  type: r < 0.16 ? 'ore' : 'rock',
+                  x: x + 0.5,
+                  y: y + 0.5,
+                  tx: x,
+                  ty: y,
+                  hp: 4,
+                  maxHp: 4,
+                  solid: true,
+                  hitFlash: 0
+                });
+              } else if (r < 0.13) {
+                this.objects.push({
+                  id: `obj_${x}_${y}`,
+                  type: r < 0.065 ? 'tree_oak' : 'tree_pine',
+                  x: x + 0.5,
+                  y: y + 0.5,
+                  tx: x,
+                  ty: y,
+                  hp: 4,
+                  maxHp: 4,
+                  solid: true,
+                  hitFlash: 0
+                });
+              } else if (r >= 0.13 && r < 0.18) {
+                this.objects.push({
+                  id: `obj_${x}_${y}`,
+                  type: 'bush',
+                  x: x + 0.5,
+                  y: y + 0.5,
+                  tx: x,
+                  ty: y,
+                  hp: 2,
+                  maxHp: 2,
+                  solid: false,
+                  hitFlash: 0
+                });
+              } else if (r >= 0.18 && r < 0.23) {
+                this.objects.push({
+                  id: `obj_${x}_${y}`,
+                  type: 'fiber',
+                  x: x + 0.5,
+                  y: y + 0.5,
+                  tx: x,
+                  ty: y,
+                  hp: 1,
+                  maxHp: 1,
+                  solid: false,
+                  hitFlash: 0
+                });
+              } else if (r >= 0.23 && r < 0.26) {
+                this.objects.push({
+                  id: `obj_${x}_${y}`,
+                  type: 'rock',
+                  x: x + 0.5,
+                  y: y + 0.5,
+                  tx: x,
+                  ty: y,
+                  hp: 3,
+                  maxHp: 3,
+                  solid: true,
+                  hitFlash: 0
+                });
+              }
+            }
+          }
+          this.tiles.push(row);
+        }
+      },
+
+      getTile(tx, ty) {
+        if (tx < 0 || ty < 0 || tx >= CONFIG.WORLD_SIZE || ty >= CONFIG.WORLD_SIZE) return 'water';
+        return this.tiles[ty][tx];
+      },
+
+      getObjectAtTile(tx, ty) {
+        return this.objects.find((o) => o.tx === tx && o.ty === ty);
+      },
+
+      isBlocked(wx, wy) {
+        const tx = Math.floor(wx);
+        const ty = Math.floor(wy);
+        if (this.getTile(tx, ty) === 'water') return true;
+        for (const o of this.objects) {
+          if (o.solid && Math.hypot(o.x - wx, o.y - wy) < 0.42) {
+            return true;
+          }
+        }
+        return false;
+      }
+    };
+
+    // ============================================================================
+    // 4. ENTITY & COMBAT (Player, Musuh Malam, Partikel)
+    // ============================================================================
+    const Player = {
+      x: CONFIG.WORLD_SIZE / 2 + 0.5,
+      y: CONFIG.WORLD_SIZE / 2 + 0.5,
+      vx: 0,
+      vy: 0,
+      facingX: 0,
+      facingY: 1,
+      hp: 100,
+      maxHp: 100,
+      hunger: 100,
+      maxHunger: 100,
+      energy: 100,
+      maxEnergy: 100,
+      walkTimer: 0,
+      stepTimer: 0,
+      actionCooldown: 0,
+      swingTimer: 0,
+      invulnTimer: 0,
+      selectedSlot: 0,
+      buildModeItem: null,
+      // 6 Slot Hotbar + Bahan Dasar
+      inventory: {
+        wood: 2,
+        stone: 1,
+        ore: 0,
+        fiber: 1,
+        berry: 3,
+        cooked_berry: 0,
+        campfire: 0,
+        torch: 0,
+        workbench: 0,
+        shelter: 0,
+        wall: 0
+      }
+    };
+
+    const HOTBAR_KEYS = ['wood', 'stone', 'berry', 'cooked_berry', 'campfire', 'shelter'];
+
+    const ITEM_META = {
+      wood: { label: 'Kayu', short: 'Kayu', color: '#99653c', placeable: false },
+      stone: { label: 'Batu', short: 'Batu', color: '#9ea4b3', placeable: false },
+      ore: { label: 'Bijih', short: 'Bijih', color: '#e8a838', placeable: false },
+      fiber: { label: 'Serat', short: 'Serat', color: '#70b858', placeable: false },
+      berry: { label: 'Buah', short: 'Buah', color: '#d93848', edible: true, hunger: 18, hp: 4 },
+      cooked_berry: { label: 'Buah Panggang', short: 'B.Pgg', color: '#f59527', edible: true, hunger: 38, hp: 16 },
+      campfire: { label: 'Api Unggun', short: 'Api', color: '#f59527', placeable: true, solid: true },
+      torch: { label: 'Obor', short: 'Obor', color: '#ffe159', placeable: true, solid: false },
+      workbench: { label: 'Workbench', short: 'Meja', color: '#c49d68', placeable: true, solid: true },
+      shelter: { label: 'Pondok Kecil', short: 'Pondok', color: '#8c3b32', placeable: true, solid: true },
+      wall: { label: 'Pagar Kayu', short: 'Pagar', color: '#734828', placeable: true, solid: true }
+    };
+
+    let enemies = [];
+    let particles = [];
+    let floatingTexts = [];
+    let camera = { x: 0, y: 0, shake: 0 };
+
+    function spawnParticles(wx, wy, color, count = 6) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: wx,
+          y: wy,
+          z: 4 + Math.random() * 6,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: (Math.random() - 0.5) * 2.2,
+          vz: 1.5 + Math.random() * 2,
+          life: 0.45 + Math.random() * 0.25,
+          color
+        });
+      }
+    }
+
+    function addFloatingText(wx, wy, text, color = '#f2e8cf') {
+      floatingTexts.push({
+        x: wx,
+        y: wy,
+        z: 14,
+        text,
+        color,
+        life: 0.9
+      });
+    }
+
+    function updateEntities(dt, isNight, nightEnemiesEnabled) {
+      // Spawn musuh malam jika aktif
+      if (isNight && nightEnemiesEnabled && enemies.length < 4 && Math.random() < dt * 0.45) {
+        const angle = Math.random() * Math.PI * 2;
+        const dist = 8 + Math.random() * 4;
+        const ex = Player.x + Math.cos(angle) * dist;
+        const ey = Player.y + Math.sin(angle) * dist;
+        if (!World.isBlocked(ex, ey)) {
+          enemies.push({
+            x: ex,
+            y: ey,
+            hp: 3,
+            maxHp: 3,
+            state: 'chase', // 'chase' -> 'windup' -> 'lunge' -> 'recover'
+            timer: 0,
+            lungeDx: 0,
+            lungeDy: 0,
+            hitFlash: 0
+          });
+        }
+      }
+
+      // Hilangkan musuh saat siang hari
+      if (!isNight || !nightEnemiesEnabled) {
+        enemies = enemies.filter((e) => {
+          if (!nightEnemiesEnabled) return false;
+          e.hp -= dt * 1.5;
+          if (e.hp <= 0) spawnParticles(e.x, e.y, PALETTE.enemySlimeLight, 5);
+          return e.hp > 0;
+        });
+      }
+
+      // AI Musuh (Pola RPG retro mudah dibaca: kejar -> kedip/telegraph -> serang)
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        if (e.hitFlash > 0) e.hitFlash -= dt;
+
+        const dx = Player.x - e.x;
+        const dy = Player.y - e.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (e.state === 'chase') {
+          if (dist < 1.5) {
+            e.state = 'windup';
+            e.timer = 0.72; // Waktu baca serangan
+            const len = Math.max(0.01, dist);
+            e.lungeDx = dx / len;
+            e.lungeDy = dy / len;
+          } else if (dist < 12) {
+            const speed = 1.45;
+            const nx = e.x + (dx / dist) * speed * dt;
+            const ny = e.y + (dy / dist) * speed * dt;
+            if (!World.isBlocked(nx, e.y)) e.x = nx;
+            if (!World.isBlocked(e.x, ny)) e.y = ny;
+          }
+        } else if (e.state === 'windup') {
+          e.timer -= dt;
+          if (e.timer <= 0) {
+            e.state = 'lunge';
+            e.timer = 0.22;
+          }
+        } else if (e.state === 'lunge') {
+          e.timer -= dt;
+          const nx = e.x + e.lungeDx * 5.2 * dt;
+          const ny = e.y + e.lungeDy * 5.2 * dt;
+          if (!World.isBlocked(nx, ny)) {
+            e.x = nx;
+            e.y = ny;
+          }
+          if (Math.hypot(Player.x - e.x, Player.y - e.y) < 0.7 && Player.invulnTimer <= 0) {
+            Player.hp = Math.max(0, Player.hp - 12);
+            Player.invulnTimer = 0.9;
+            camera.shake = 4;
+            AudioSys.hurt();
+            addFloatingText(Player.x, Player.y, '-12 HP', PALETTE.hp_color || '#ff4a4a');
+          }
+          if (e.timer <= 0) {
+            e.state = 'recover';
+            e.timer = 0.6;
+          }
+        } else if (e.state === 'recover') {
+          e.timer -= dt;
+          if (e.timer <= 0) e.state = 'chase';
+        }
+      }
+
+      // Update Partikel & Floating Text
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.z += p.vz * dt;
+        p.vz -= 7.5 * dt;
+        if (p.z < 0) p.z = 0;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.z += 12 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+    }
+
+    function performPrimaryAction(targetTile = null) {
+      if (Player.actionCooldown > 0) return;
+
+      // Mode pasang bangunan
+      if (Player.buildModeItem) {
+        const tx = targetTile ? targetTile.tx : Math.floor(Player.x + Player.facingX * 1.1);
+        const ty = targetTile ? targetTile.ty : Math.floor(Player.y + Player.facingY * 1.1);
+        tryPlaceBuilding(Player.buildModeItem, tx, ty);
+        return;
+      }
+
+      if (Player.energy < 4) {
+        showDialog('* Energi habis! Istirahat atau makan buah.');
+        return;
+      }
+
+      Player.actionCooldown = 0.28;
+      Player.swingTimer = 0.18;
+      Player.energy = Math.max(0, Player.energy - 4);
+
+      const hitX = Player.x + Player.facingX * 0.85;
+      const hitY = Player.y + Player.facingY * 0.85;
+
+      // 1. Cek serangan ke musuh terdekat
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        if (Math.hypot(e.x - hitX, e.y - hitY) < 1.1 || Math.hypot(e.x - Player.x, e.y - Player.y) < 1.1) {
+          e.hp -= 1;
+          e.hitFlash = 0.18;
+          const kLen = Math.max(0.01, Math.hypot(e.x - Player.x, e.y - Player.y));
+          e.x += ((e.x - Player.x) / kLen) * 0.45;
+          e.y += ((e.y - Player.y) / kLen) * 0.45;
+          AudioSys.chop();
+          spawnParticles(e.x, e.y, PALETTE.enemySlimeLight, 6);
+          addFloatingText(e.x, e.y, '-1', '#ffe159');
+          if (e.hp <= 0) {
+            enemies.splice(i, 1);
+            Player.inventory.fiber += 1;
+            if (Math.random() < 0.4) Player.inventory.ore += 1;
+            AudioSys.pickup();
+            addFloatingText(e.x, e.y, '+1 Serat', '#70b858');
+          }
+          return;
+        }
+      }
+
+      // 2. Cek gathering resource terdekat
+      let bestObj = null;
+      let bestDist = 1.45;
+      for (const o of World.objects) {
+        if (o.isBuilding) continue;
+        const d = Math.hypot(o.x - hitX, o.y - hitY);
+        if (d < bestDist) {
+          bestDist = d;
+          bestObj = o;
+        }
+      }
+
+      if (bestObj) {
+        bestObj.hp -= 1;
+        bestObj.hitFlash = 0.15;
+        camera.shake = 2;
+
+        if (bestObj.type.startsWith('tree')) {
+          AudioSys.chop();
+          spawnParticles(bestObj.x, bestObj.y, PALETTE.woodLight, 5);
+        } else if (bestObj.type === 'rock' || bestObj.type === 'ore') {
+          AudioSys.mine();
+          spawnParticles(bestObj.x, bestObj.y, PALETTE.rockLight, 5);
+        } else {
+          AudioSys.chop();
+          spawnParticles(bestObj.x, bestObj.y, PALETTE.leafLight, 4);
+        }
+
+        if (bestObj.hp <= 0) {
+          const idx = World.objects.indexOf(bestObj);
+          if (idx !== -1) World.objects.splice(idx, 1);
+          AudioSys.pickup();
+
+          if (bestObj.type.startsWith('tree')) {
+            Player.inventory.wood += 3;
+            addFloatingText(bestObj.x, bestObj.y, '+3 Kayu', '#e0a96d');
+          } else if (bestObj.type === 'rock') {
+            Player.inventory.stone += 2;
+            addFloatingText(bestObj.x, bestObj.y, '+2 Batu', '#c2c8d6');
+          } else if (bestObj.type === 'ore') {
+            Player.inventory.stone += 1;
+            Player.inventory.ore += 2;
+            addFloatingText(bestObj.x, bestObj.y, '+2 Bijih', '#e8a838');
+          } else if (bestObj.type === 'bush') {
+            Player.inventory.berry += 2;
+            Player.inventory.fiber += 1;
+            addFloatingText(bestObj.x, bestObj.y, '+2 Buah', '#ff7a85');
+          } else if (bestObj.type === 'fiber') {
+            Player.inventory.fiber += 2;
+            addFloatingText(bestObj.x, bestObj.y, '+2 Serat', '#70b858');
+          }
+          renderHotbar();
+          saveGame();
+        }
+      }
+    }
+
+    // ============================================================================
+    // 5. CRAFTING & BUILDING
+    // ============================================================================
+    const RECIPES = [
+      {
+        id: 'campfire',
+        name: 'Api Unggun',
+        desc: 'Cahaya hangat di malam hari & memulihkan HP/Energi.',
+        cost: { wood: 4, stone: 3 },
+        yield: { campfire: 1 },
+        needsWorkbench: false
+      },
+      {
+        id: 'torch',
+        name: 'Obor',
+        desc: 'Sumber cahaya kecil untuk menerangi jalur.',
+        cost: { wood: 2, fiber: 1 },
+        yield: { torch: 1 },
+        needsWorkbench: false
+      },
+      {
+        id: 'cooked_berry',
+        name: 'Buah Panggang',
+        desc: '+38 Lapar & +16 HP. (Butuh Api Unggun di sekitar)',
+        cost: { berry: 2 },
+        yield: { cooked_berry: 1 },
+        needsCampfire: true
+      },
+      {
+        id: 'workbench',
+        name: 'Workbench',
+        desc: 'Meja kerja untuk membuat bangunan lebih besar.',
+        cost: { wood: 5, stone: 2 },
+        yield: { workbench: 1 },
+        needsWorkbench: false
+      },
+      {
+        id: 'wall',
+        name: 'Pagar Kayu',
+        desc: 'Penghalang sederhana untuk melindungi camp.',
+        cost: { wood: 3 },
+        yield: { wall: 1 },
+        needsWorkbench: false
+      },
+      {
+        id: 'shelter',
+        name: 'Pondok Kecil',
+        desc: 'Tempat berlindung dengan regenerasi cepat & cahaya jendela.',
+        cost: { wood: 10, stone: 5, fiber: 3 },
+        yield: { shelter: 1 },
+        needsWorkbench: true
+      }
+    ];
+
+    function isNearBuilding(type, radius = 3.2) {
+      return World.objects.some(
+        (o) => o.type === type && Math.hypot(o.x - Player.x, o.y - Player.y) <= radius
+      );
+    }
+
+    function canCraft(recipe) {
+      if (recipe.needsWorkbench && !isNearBuilding('workbench', 3.5)) return false;
+      if (recipe.needsCampfire && !isNearBuilding('campfire', 3.5)) return false;
+      for (const [k, amt] of Object.entries(recipe.cost)) {
+        if ((Player.inventory[k] || 0) < amt) return false;
+      }
+      return true;
+    }
+
+    function craftItem(recipe) {
+      if (!canCraft(recipe)) return;
+      for (const [k, amt] of Object.entries(recipe.cost)) {
+        Player.inventory[k] -= amt;
+      }
+      for (const [k, amt] of Object.entries(recipe.yield)) {
+        Player.inventory[k] = (Player.inventory[k] || 0) + amt;
+        if (ITEM_META[k].placeable) {
+          Player.buildModeItem = k;
+          toggleCraftModal(false);
+          showDialog(`* ${ITEM_META[k].label} siap dipasang! Klik tile tujuan atau tekan Spasi.`);
+        }
+      }
+      AudioSys.craft();
+      renderHotbar();
+      renderRecipes();
+      saveGame();
+    }
+
+    function isValidBuildTile(tx, ty) {
+      if (tx < 1 || ty < 1 || tx >= CONFIG.WORLD_SIZE - 1 || ty >= CONFIG.WORLD_SIZE - 1) return false;
+      if (World.getTile(tx, ty) === 'water') return false;
+      if (World.getObjectAtTile(tx, ty)) return false;
+      if (Math.hypot(tx + 0.5 - Player.x, ty + 0.5 - Player.y) > 4.5) return false;
+      if (Math.floor(Player.x) === tx && Math.floor(Player.y) === ty) return false;
+      return true;
+    }
+
+    function tryPlaceBuilding(itemKey, tx, ty) {
+      if ((Player.inventory[itemKey] || 0) <= 0) {
+        Player.buildModeItem = null;
+        return;
+      }
+      if (!isValidBuildTile(tx, ty)) {
+        showDialog('* Tile tidak valid untuk membangun!');
+        return;
+      }
+      Player.inventory[itemKey] -= 1;
+      World.objects.push({
+        id: `bld_${Date.now()}_${tx}_${ty}`,
+        type: itemKey,
+        x: tx + 0.5,
+        y: ty + 0.5,
+        tx,
+        ty,
+        hp: 10,
+        maxHp: 10,
+        solid: ITEM_META[itemKey].solid,
+        isBuilding: true,
+        hitFlash: 0
+      });
+      AudioSys.place();
+      spawnParticles(tx + 0.5, ty + 0.5, PALETTE.woodLight, 6);
+      if (Player.inventory[itemKey] <= 0) {
+        Player.buildModeItem = null;
+      }
+      renderHotbar();
+      saveGame();
+    }
+
+    // ============================================================================
+    // 6. UI & PENYIMPANAN (Retro HUD, Dialog, localStorage)
+    // ============================================================================
+    const ui = {
+      barHp: document.getElementById('bar-hp'),
+      valHp: document.getElementById('val-hp'),
+      barHunger: document.getElementById('bar-hunger'),
+      valHunger: document.getElementById('val-hunger'),
+      barEnergy: document.getElementById('bar-energy'),
+      valEnergy: document.getElementById('val-energy'),
+      dayLabel: document.getElementById('day-label'),
+      phaseLabel: document.getElementById('phase-label'),
+      clockLabel: document.getElementById('clock-label'),
+      hotbar: document.getElementById('hotbar'),
+      craftModal: document.getElementById('craft-modal'),
+      recipeList: document.getElementById('recipe-list'),
+      dialogBox: document.getElementById('dialog-box'),
+      dialogText: document.getElementById('dialog-text'),
+      actionHint: document.getElementById('action-hint'),
+      helpBox: document.getElementById('help-box'),
+      btnEnemies: document.getElementById('btn-enemies'),
+      btnAudio: document.getElementById('btn-audio')
+    };
+
+    let dialogTimer = 0;
+    function showDialog(msg, duration = 3.2) {
+      ui.dialogText.textContent = msg;
+      ui.dialogBox.classList.add('visible');
+      dialogTimer = duration;
+    }
+
+    function useSlot(idx) {
+      Player.selectedSlot = idx;
+      const key = HOTBAR_KEYS[idx];
+      const meta = ITEM_META[key];
+      const count = Player.inventory[key] || 0;
+
+      if (meta.placeable && count > 0) {
+        Player.buildModeItem = Player.buildModeItem === key ? null : key;
+        if (Player.buildModeItem) {
+          showDialog(`* Mode Pasang: ${meta.label}. Klik tile atau Spasi.`);
+        }
+      } else {
+        Player.buildModeItem = null;
+        if (meta.edible && count > 0) {
+          Player.inventory[key] -= 1;
+          Player.hunger = Math.min(Player.maxHunger, Player.hunger + meta.hunger);
+          Player.hp = Math.min(Player.maxHp, Player.hp + meta.hp);
+          AudioSys.eat();
+          addFloatingText(Player.x, Player.y, `+${meta.hunger} Lapar`, '#5ab552');
+          saveGame();
+        }
+      }
+      renderHotbar();
+    }
+
+    function renderHotbar() {
+      ui.hotbar.innerHTML = '';
+      HOTBAR_KEYS.forEach((key, i) => {
+        const meta = ITEM_META[key];
+        const count = Player.inventory[key] || 0;
+        const slot = document.createElement('div');
+        const isSelected = Player.selectedSlot === i || Player.buildModeItem === key;
+        slot.className = `slot ${isSelected ? 'selected' : ''}`;
+        slot.innerHTML = `
+          <span class="slot-key">${i + 1}</span>
+          <div style="width:14px;height:14px;background:${meta.color};border:1px solid #000;"></div>
+          <span class="slot-name">${meta.short}</span>
+          <span class="slot-count">${count}</span>
+        `;
+        slot.onclick = () => useSlot(i);
+        ui.hotbar.appendChild(slot);
+      });
+    }
+
+    function renderRecipes() {
+      ui.recipeList.innerHTML = '';
+      RECIPES.forEach((r) => {
+        const ok = canCraft(r);
+        const costStr = Object.entries(r.cost)
+          .map(([k, v]) => `${ITEM_META[k].label} x${v} (${Player.inventory[k] || 0})`)
+          .join(' | ');
+        let reqNote = '';
+        if (r.needsWorkbench && !isNearBuilding('workbench', 3.5)) reqNote = ' [Perlu dekat Workbench]';
+        if (r.needsCampfire && !isNearBuilding('campfire', 3.5)) reqNote = ' [Perlu dekat Api Unggun]';
+
+        const row = document.createElement('div');
+        row.className = 'recipe-item';
+        row.innerHTML = `
+          <div class="recipe-info">
+            <div class="recipe-title">${r.name}</div>
+            <div class="recipe-desc">${r.desc}</div>
+            <div class="recipe-cost">${costStr}${reqNote}</div>
+          </div>
+          <button class="pixel-btn" ${ok ? '' : 'disabled'}>Buat</button>
+        `;
+        row.querySelector('button').onclick = () => craftItem(r);
+        ui.recipeList.appendChild(row);
+      });
+    }
+
+    function toggleCraftModal(forceState = null) {
+      const open = forceState !== null ? forceState : !ui.craftModal.classList.contains('open');
+      ui.craftModal.classList.toggle('open', open);
+      if (open) renderRecipes();
+    }
+
+    function updateHUD(dayCount, timeOfDay) {
+      ui.barHp.style.width = `${Math.round((Player.hp / Player.maxHp) * 100)}%`;
+      ui.valHp.textContent = Math.ceil(Player.hp);
+      ui.barHunger.style.width = `${Math.round((Player.hunger / Player.maxHunger) * 100)}%`;
+      ui.valHunger.textContent = Math.ceil(Player.hunger);
+      ui.barEnergy.style.width = `${Math.round((Player.energy / Player.maxEnergy) * 100)}%`;
+      ui.valEnergy.textContent = Math.ceil(Player.energy);
+
+      ui.dayLabel.textContent = `HARI ${dayCount}`;
+      const hours = Math.floor(timeOfDay * 24);
+      const mins = Math.floor((timeOfDay * 24 - hours) * 60);
+      ui.clockLabel.textContent = `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+
+      if (timeOfDay >= 0.25 && timeOfDay < 0.7) {
+        ui.phaseLabel.textContent = 'SIANG';
+        ui.phaseLabel.style.color = '#f4c542';
+      } else if (timeOfDay >= 0.7 && timeOfDay < 0.82) {
+        ui.phaseLabel.textContent = 'SENJA';
+        ui.phaseLabel.style.color = '#e08a36';
+      } else if (timeOfDay >= 0.18 && timeOfDay < 0.25) {
+        ui.phaseLabel.textContent = 'FAJAR';
+        ui.phaseLabel.style.color = '#f0a875';
+      } else {
+        ui.phaseLabel.textContent = 'MALAM';
+        ui.phaseLabel.style.color = '#8fa8ff';
+      }
+
+      if (Player.buildModeItem) {
+        ui.actionHint.textContent = `PASANG: ${ITEM_META[Player.buildModeItem].label} | Klik/Spasi pasang | Esc batal`;
+      } else {
+        ui.actionHint.textContent = `WASD gerak | Spasi/Klik aksi | [1-6] Pakai/Makan | [C] Craft (${Player.inventory.ore} Bijih, ${Player.inventory.fiber} Serat)`;
+      }
+    }
+
+    // Simpan & Muat Progres ke localStorage
+    function saveGame() {
+      try {
+        const data = {
+          seed: World.seed,
+          objects: World.objects,
+          player: {
+            x: Player.x,
+            y: Player.y,
+            hp: Player.hp,
+            hunger: Player.hunger,
+            energy: Player.energy,
+            inventory: Player.inventory
+          },
+          dayCount: GameState.dayCount,
+          timeOfDay: GameState.timeOfDay,
+          nightEnemiesEnabled: GameState.nightEnemiesEnabled,
+          audioEnabled: AudioSys.enabled
+        };
+        localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(data));
+      } catch (e) {
+        // Abaikan jika storage penuh
+      }
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(CONFIG.SAVE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        World.seed = data.seed;
+        World.generate(true);
+        if (Array.isArray(data.objects)) {
+          World.objects = data.objects;
+        }
+        if (data.player) {
+          Player.x = data.player.x;
+          Player.y = data.player.y;
+          Player.hp = data.player.hp ?? 100;
+          Player.hunger = data.player.hunger ?? 100;
+          Player.energy = data.player.energy ?? 100;
+          Player.inventory = { ...Player.inventory, ...data.player.inventory };
+        }
+        GameState.dayCount = data.dayCount || 1;
+        GameState.timeOfDay = data.timeOfDay ?? 0.35;
+        GameState.nightEnemiesEnabled = data.nightEnemiesEnabled ?? true;
+        AudioSys.enabled = data.audioEnabled ?? true;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // ============================================================================
+    // 7. GAME LOOP
+    // ============================================================================
+    const GameState = {
+      dayCount: 1,
+      timeOfDay: 0.32, // Mulai pagi menjelang siang (0.0 - 1.0)
+      nightEnemiesEnabled: true,
+      lastTime: performance.now(),
+      animTick: 0,
+      mouseX: 0,
+      mouseY: 0,
+      hoverTile: null
+    };
+
+    const keys = {};
+    const touchDir = { up: false, down: false, left: false, right: false };
+
+    function setupInputs() {
+      window.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        keys[k] = true;
+        if (k === 'c') toggleCraftModal();
+        if (k === 'escape') {
+          toggleCraftModal(false);
+          Player.buildModeItem = null;
+          renderHotbar();
+        }
+        if (k === 'h') ui.helpBox.classList.toggle('open');
+        if (k === 'm') document.getElementById('btn-audio').click();
+        if (k === 'n') document.getElementById('btn-enemies').click();
+        if (k === ' ' || k === 'e') {
+          e.preventDefault();
+          performPrimaryAction();
+        }
+        if (['1', '2', '3', '4', '5', '6'].includes(k)) {
+          useSlot(parseInt(k, 10) - 1);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keys[e.key.toLowerCase()] = false;
+      });
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const lx = ((e.clientX - rect.left) / rect.width) * viewW;
+        const ly = ((e.clientY - rect.top) / rect.height) * viewH;
+        const worldPos = isoToWorld(lx + camera.x, ly + camera.y);
+        GameState.hoverTile = {
+          tx: Math.floor(worldPos.x),
+          ty: Math.floor(worldPos.y)
+        };
+      });
+
+      canvas.addEventListener('mousedown', (e) => {
+        AudioSys.init();
+        if (e.button === 2) {
+          Player.buildModeItem = null;
+          renderHotbar();
+          return;
+        }
+        if (e.button === 0) {
+          if (GameState.hoverTile) {
+            const dx = GameState.hoverTile.tx + 0.5 - Player.x;
+            const dy = GameState.hoverTile.ty + 0.5 - Player.y;
+            const len = Math.hypot(dx, dy);
+            if (len > 0.05) {
+              Player.facingX = dx / len;
+              Player.facingY = dy / len;
+            }
+          }
+          performPrimaryAction(GameState.hoverTile);
+        }
+      });
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // Tombol UI
+      document.getElementById('btn-craft').onclick = () => toggleCraftModal();
+      document.getElementById('btn-close-craft').onclick = () => toggleCraftModal(false);
+      document.getElementById('btn-help').onclick = () => ui.helpBox.classList.toggle('open');
+
+      ui.btnEnemies.onclick = () => {
+        GameState.nightEnemiesEnabled = !GameState.nightEnemiesEnabled;
+        ui.btnEnemies.textContent = `Musuh: ${GameState.nightEnemiesEnabled ? 'ON' : 'OFF'}`;
+        ui.btnEnemies.classList.toggle('active', GameState.nightEnemiesEnabled);
+        saveGame();
+      };
+
+      ui.btnAudio.onclick = () => {
+        AudioSys.enabled = !AudioSys.enabled;
+        ui.btnAudio.textContent = `Audio: ${AudioSys.enabled ? 'ON' : 'OFF'}`;
+        ui.btnAudio.classList.toggle('active', AudioSys.enabled);
+        saveGame();
+      };
+
+      document.getElementById('btn-reset').onclick = () => {
+        if (confirm('Reset dunia dan mulai petualangan baru?')) {
+          localStorage.removeItem(CONFIG.SAVE_KEY);
+          location.reload();
+        }
+      };
+
+      // Touch D-Pad
+      document.querySelectorAll('.dpad-btn').forEach((btn) => {
+        const dir = btn.dataset.dir;
+        btn.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          touchDir[dir] = true;
+        });
+        btn.addEventListener('touchend', (e) => {
+          e.preventDefault();
+          touchDir[dir] = false;
+        });
+      });
+
+      document.getElementById('touch-act').addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        AudioSys.init();
+        performPrimaryAction();
+      });
+    }
+
+    function update(dt) {
+      GameState.animTick += dt;
+
+      // Dialog timer
+      if (dialogTimer > 0) {
+        dialogTimer -= dt;
+        if (dialogTimer <= 0) ui.dialogBox.classList.remove('visible');
+      }
+
+      // Siklus Siang-Malam
+      GameState.timeOfDay += dt / CONFIG.DAY_LENGTH_SEC;
+      if (GameState.timeOfDay >= 1) {
+        GameState.timeOfDay -= 1;
+        GameState.dayCount += 1;
+        showDialog(`* Hari ke-${GameState.dayCount} telah tiba!`);
+      }
+
+      const isNight = GameState.timeOfDay < 0.2 || GameState.timeOfDay > 0.78;
+
+      // Input Gerak 8 Arah (di ruang layar lalu diproyeksikan ke grid isometrik)
+      let sx = 0;
+      let sy = 0;
+      if (keys['w'] || keys['arrowup'] || touchDir.up) sy -= 1;
+      if (keys['s'] || keys['arrowdown'] || touchDir.down) sy += 1;
+      if (keys['a'] || keys['arrowleft'] || touchDir.left) sx -= 1;
+      if (keys['d'] || keys['arrowright'] || touchDir.right) sx += 1;
+
+      if (Player.actionCooldown > 0) Player.actionCooldown -= dt;
+      if (Player.swingTimer > 0) Player.swingTimer -= dt;
+      if (Player.invulnTimer > 0) Player.invulnTimer -= dt;
+
+      if (sx !== 0 || sy !== 0) {
+        // Konversi arah layar ke arah grid isometrik agar 'Atas' bergerak ke atas layar
+        let wx = sx + sy * 1.0;
+        let wy = sy - sx * 1.0;
+        const len = Math.hypot(wx, wy);
+        wx /= len;
+        wy /= len;
+
+        const sprinting = keys['shift'] && Player.energy > 5;
+        const speed = sprinting ? 4.4 : 2.9;
+        if (sprinting) Player.energy = Math.max(0, Player.energy - 10 * dt);
+
+        Player.facingX = wx;
+        Player.facingY = wy;
+
+        const nx = Player.x + wx * speed * dt;
+        const ny = Player.y + wy * speed * dt;
+        if (!World.isBlocked(nx, Player.y)) Player.x = nx;
+        if (!World.isBlocked(Player.x, ny)) Player.y = ny;
+
+        Player.walkTimer += dt * (sprinting ? 10 : 7);
+        Player.stepTimer -= dt;
+        if (Player.stepTimer <= 0) {
+          AudioSys.step();
+          Player.stepTimer = sprinting ? 0.22 : 0.32;
+        }
+      } else {
+        Player.walkTimer = 0;
+        // Regenerasi Energi saat diam
+        const nearCamp = isNearBuilding('campfire', 3.2) || isNearBuilding('shelter', 3.5);
+        Player.energy = Math.min(Player.maxEnergy, Player.energy + (nearCamp ? 16 : 9) * dt);
+      }
+
+      // Survival Stats
+      Player.hunger = Math.max(0, Player.hunger - 0.55 * dt);
+      if (Player.hunger <= 0) {
+        Player.hp = Math.max(0, Player.hp - 2.2 * dt);
+      } else if (Player.hunger > 60 && (isNearBuilding('campfire', 3.2) || isNearBuilding('shelter', 3.5))) {
+        Player.hp = Math.min(Player.maxHp, Player.hp + 1.8 * dt);
+      }
+
+      // Respawn lembut jika HP = 0
+      if (Player.hp <= 0) {
+        Player.hp = 60;
+        Player.hunger = 50;
+        Player.energy = 80;
+        Player.x = CONFIG.WORLD_SIZE / 2 + 0.5;
+        Player.y = CONFIG.WORLD_SIZE / 2 + 0.5;
+        enemies = [];
+        showDialog('* Kamu pingsan dan terbangun kembali di perkemahan!', 4.5);
+      }
+
+      // Update objek hitFlash
+      for (const o of World.objects) {
+        if (o.hitFlash > 0) o.hitFlash -= dt;
+      }
+
+      updateEntities(dt, isNight, GameState.nightEnemiesEnabled);
+
+      // Update Kamera (pixel-snapped ke tengah player)
+      const pIso = worldToIso(Player.x, Player.y);
+      let shakeX = 0;
+      let shakeY = 0;
+      if (camera.shake > 0) {
+        shakeX = Math.round((Math.random() - 0.5) * camera.shake);
+        shakeY = Math.round((Math.random() - 0.5) * camera.shake);
+        camera.shake = Math.max(0, camera.shake - 18 * dt);
+      }
+      camera.x = Math.round(pIso.x - viewW / 2) + shakeX;
+      camera.y = Math.round(pIso.y - viewH / 2) + shakeY;
+
+      updateHUD(GameState.dayCount, GameState.timeOfDay);
+    }
+
+    function render() {
+      ctx.imageSmoothingEnabled = false;
+      // Warna langit dasar sesuai waktu
+      ctx.fillStyle = '#14111a';
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      const waterFrame = Math.floor(GameState.animTick * 2) % 2;
+      const fireFrame = Math.floor(GameState.animTick * 5) % 2;
+
+      // 1. Gambar Tile Map Isometrik (urut dari belakang ke depan: x + y)
+      for (let sum = 0; sum < CONFIG.WORLD_SIZE * 2 - 1; sum++) {
+        for (let tx = 0; tx <= sum; tx++) {
+          const ty = sum - tx;
+          if (tx >= CONFIG.WORLD_SIZE || ty >= CONFIG.WORLD_SIZE) continue;
+
+          const iso = worldToIso(tx, ty);
+          const sx = iso.x - camera.x - 16;
+          const sy = iso.y - camera.y;
+
+          // Frustum culling sederhana
+          if (sx < -40 || sy < -40 || sx > viewW + 40 || sy > viewH + 40) continue;
+
+          const tType = World.tiles[ty][tx];
+          const spriteKey = tType === 'water' ? `tile_water_${waterFrame}` : `tile_${tType}`;
+          const spr = SPRITES[spriteKey] || SPRITES.tile_grass0;
+          ctx.drawImage(spr, sx, sy);
+        }
+      }
+
+      // Highlight tile saat Mode Pasang Bangunan
+      if (Player.buildModeItem) {
+        const tx = GameState.hoverTile ? GameState.hoverTile.tx : Math.floor(Player.x + Player.facingX * 1.1);
+        const ty = GameState.hoverTile ? GameState.hoverTile.ty : Math.floor(Player.y + Player.facingY * 1.1);
+        const valid = isValidBuildTile(tx, ty);
+        const iso = worldToIso(tx, ty);
+        const hx = iso.x - camera.x;
+        const hy = iso.y - camera.y;
+        drawIsoDiamond(ctx, hx, hy, 15, 7, () => (valid ? 'rgba(90, 181, 82, 0.45)' : 'rgba(217, 74, 74, 0.45)'));
+      }
+
+      // 2. Y-Sorting (Depth Sorting) untuk semua objek, musuh, dan player
+      const renderables = [];
+
+      for (const o of World.objects) {
+        renderables.push({
+          depth: o.x + o.y,
+          kind: 'object',
+          data: o
+        });
+      }
+
+      for (const e of enemies) {
+        renderables.push({
+          depth: e.x + e.y,
+          kind: 'enemy',
+          data: e
+        });
+      }
+
+      renderables.push({
+        depth: Player.x + Player.y,
+        kind: 'player',
+        data: Player
+      });
+
+      renderables.sort((a, b) => a.depth - b.depth);
+
+      for (const item of renderables) {
+        if (item.kind === 'object') {
+          const o = item.data;
+          const iso = worldToIso(o.x, o.y);
+          const sx = iso.x - camera.x;
+          const sy = iso.y - camera.y;
+          if (sx < -48 || sy < -48 || sx > viewW + 48 || sy > viewH + 48) continue;
+
+          let sprName = o.type;
+          if (o.type === 'campfire') sprName = `campfire_${fireFrame}`;
+          if (o.type === 'torch') sprName = `torch_${fireFrame}`;
+          const spr = SPRITES[sprName];
+          if (spr) {
+            const shake = o.hitFlash > 0 ? (Math.random() > 0.5 ? 1 : -1) : 0;
+            ctx.drawImage(spr, Math.round(sx - spr.width / 2) + shake, Math.round(sy - spr.height + 4));
+          }
+        } else if (item.kind === 'enemy') {
+          const e = item.data;
+          const iso = worldToIso(e.x, e.y);
+          const sx = iso.x - camera.x;
+          const sy = iso.y - camera.y;
+          const isTelegraph = e.state === 'windup' && Math.floor(GameState.animTick * 14) % 2 === 0;
+          const spr = SPRITES[isTelegraph || e.hitFlash > 0 ? 'slime_1' : 'slime_0'];
+          // Bayangan
+          ctx.fillStyle = 'rgba(0,0,0,0.35)';
+          ctx.fillRect(sx - 5, sy - 1, 10, 3);
+          ctx.drawImage(spr, Math.round(sx - spr.width / 2), Math.round(sy - spr.height + 2));
+          if (e.state === 'windup') {
+            ctx.fillStyle = '#ff3b3b';
+            ctx.fillRect(sx - 1, sy - 18, 2, 4);
+            ctx.fillRect(sx - 1, sy - 13, 2, 1);
+          }
+        } else if (item.kind === 'player') {
+          const iso = worldToIso(Player.x, Player.y);
+          const sx = iso.x - camera.x;
+          const sy = iso.y - camera.y;
+          // Bayangan
+          ctx.fillStyle = 'rgba(0,0,0,0.38)';
+          ctx.fillRect(sx - 5, sy - 1, 10, 3);
+
+          const blink = Player.invulnTimer > 0 && Math.floor(GameState.animTick * 16) % 2 === 0;
+          if (!blink) {
+            const pFrame = Math.floor(Player.walkTimer) % 2;
+            const spr = SPRITES[`player_${pFrame}`];
+            ctx.drawImage(spr, Math.round(sx - spr.width / 2), Math.round(sy - spr.height + 2));
+
+            // Ayunan alat saat menebang/menyerang
+            if (Player.swingTimer > 0) {
+              const toolX = Math.round(sx + Player.facingX * 8);
+              const toolY = Math.round(sy - 10 + Player.facingY * 4);
+              ctx.fillStyle = PALETTE.outline;
+              ctx.fillRect(toolX - 2, toolY - 2, 5, 5);
+              ctx.fillStyle = PALETTE.rockLight;
+              ctx.fillRect(toolX - 1, toolY - 1, 3, 3);
+            }
+          }
+        }
+      }
+
+      // 3. Partikel & Floating Text
+      for (const p of particles) {
+        const iso = worldToIso(p.x, p.y);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(Math.round(iso.x - camera.x), Math.round(iso.y - camera.y - p.z), 2, 2);
+      }
+
+      ctx.font = 'bold 8px "Courier New", monospace';
+      ctx.textAlign = 'center';
+      for (const ft of floatingTexts) {
+        const iso = worldToIso(ft.x, ft.y);
+        const fx = Math.round(iso.x - camera.x);
+        const fy = Math.round(iso.y - camera.y - ft.z);
+        ctx.fillStyle = '#000';
+        ctx.fillText(ft.text, fx + 1, fy + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, fx, fy);
+      }
+
+      // 4. Pencahayaan Siang-Senja-Malam & Cahaya Radial Hangat
+      renderDayNightLighting();
+    }
+
+    function renderDayNightLighting() {
+      const t = GameState.timeOfDay;
+      let darkness = 0;
+      let tint = 'rgba(20, 18, 42, 1)';
+
+      if (t >= 0.7 && t < 0.82) {
+        // Senja Oranye Hangat
+        const k = (t - 0.7) / 0.12;
+        ctx.fillStyle = `rgba(214, 92, 34, ${(k * 0.25).toFixed(3)})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+        darkness = k * 0.48;
+      } else if (t >= 0.82 || t < 0.18) {
+        // Malam Gelap
+        darkness = 0.74;
+      } else if (t >= 0.18 && t < 0.26) {
+        // Fajar
+        const k = 1 - (t - 0.18) / 0.08;
+        darkness = k * 0.74;
+      }
+
+      if (darkness <= 0.02) return;
+
+      lightCtx.clearRect(0, 0, viewW, viewH);
+      lightCtx.fillStyle = `rgba(14, 12, 30, ${darkness.toFixed(3)})`;
+      lightCtx.fillRect(0, 0, viewW, viewH);
+
+      // Lubangi kegelapan dengan cahaya radial di sekitar Player & Api Unggun
+      lightCtx.globalCompositeOperation = 'destination-out';
+
+      const drawLightHole = (wx, wy, radius) => {
+        const iso = worldToIso(wx, wy);
+        const lx = Math.round(iso.x - camera.x);
+        const ly = Math.round(iso.y - camera.y - 6);
+        const grad = lightCtx.createRadialGradient(lx, ly, 4, lx, ly, radius);
+        grad.addColorStop(0, 'rgba(0,0,0,1)');
+        grad.addColorStop(0.55, 'rgba(0,0,0,0.65)');
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        lightCtx.fillStyle = grad;
+        lightCtx.beginPath();
+        lightCtx.arc(lx, ly, radius, 0, Math.PI * 2);
+        lightCtx.fill();
+      };
+
+      drawLightHole(Player.x, Player.y, 58);
+
+      const flicker = Math.sin(GameState.animTick * 11) * 3;
+      for (const o of World.objects) {
+        if (o.type === 'campfire') drawLightHole(o.x, o.y, 92 + flicker);
+        if (o.type === 'torch') drawLightHole(o.x, o.y, 64 + flicker);
+        if (o.type === 'shelter') drawLightHole(o.x, o.y, 56);
+      }
+
+      lightCtx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(lightCanvas, 0, 0);
+
+      // Tambah pendar hangat oranye di sekitar api unggun
+      for (const o of World.objects) {
+        if (o.type === 'campfire' || o.type === 'torch') {
+          const iso = worldToIso(o.x, o.y);
+          const lx = Math.round(iso.x - camera.x);
+          const ly = Math.round(iso.y - camera.y - 6);
+          const rad = o.type === 'campfire' ? 56 : 36;
+          const g = ctx.createRadialGradient(lx, ly, 2, lx, ly, rad);
+          g.addColorStop(0, 'rgba(255, 160, 50, 0.22)');
+          g.addColorStop(1, 'rgba(255, 120, 20, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(lx, ly, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - GameState.lastTime) / 1000);
+      GameState.lastTime = now;
+
+      update(dt);
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Inisialisasi Game
+    function init() {
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+      buildProceduralSprites();
+
+      const loaded = loadGame();
+      if (!loaded) {
+        World.generate(false);
+        showDialog('* Selamat datang di Rimbara! Kumpulkan Kayu & Batu sebelum malam.', 4.5);
+      } else {
+        showDialog('* Progres permainan dimuat dari penyimpanan.', 3.0);
+      }
+
+      ui.btnEnemies.textContent = `Musuh: ${GameState.nightEnemiesEnabled ? 'ON' : 'OFF'}`;
+      ui.btnEnemies.classList.toggle('active', GameState.nightEnemiesEnabled);
+      ui.btnAudio.textContent = `Audio: ${AudioSys.enabled ? 'ON' : 'OFF'}`;
+      ui.btnAudio.classList.toggle('active', AudioSys.enabled);
+
+      renderHotbar();
+      setupInputs();
+
+      setInterval(saveGame, CONFIG.SAVE_INTERVAL_MS);
+      requestAnimationFrame(gameLoop);
+    }
+
+    init();
+  </script>
+</body>
+</html>
