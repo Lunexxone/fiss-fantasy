@@ -626,3 +626,7 @@ kbd {
   .portrait-frame { width: 64px; height: 64px; }
   #portrait-canvas { width: 58px; height: 58px; }
 }
+
+/* Kotak dialog di atas bar hitam cutscene */
+body.cutscene #dialogue-box { bottom: 68px; }
+body.cutscene #boss-bar-wrap { top: 68px; }
