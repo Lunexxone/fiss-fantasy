@@ -1,0 +1,188 @@
+{
+  "name": "Lembah Fantasy - Voxel Texture Pack",
+  "tile_size": 16,
+  "atlas_size": [
+    128,
+    64
+  ],
+  "filter": "nearest",
+  "palette_notes": "Diorama voxel isometrik, flat shading, kabut biru-keunguan, batu berlumut, bara campfire hangat, anomali ungu-merah.",
+  "tiles": {
+    "grass_top": {
+      "file": "grass_top.png",
+      "atlas_col": 0,
+      "atlas_row": 0,
+      "uv": [
+        0.0,
+        0.0,
+        0.125,
+        0.25
+      ]
+    },
+    "grass_side": {
+      "file": "grass_side.png",
+      "atlas_col": 1,
+      "atlas_row": 0,
+      "uv": [
+        0.125,
+        0.0,
+        0.25,
+        0.25
+      ]
+    },
+    "dirt": {
+      "file": "dirt.png",
+      "atlas_col": 2,
+      "atlas_row": 0,
+      "uv": [
+        0.25,
+        0.0,
+        0.375,
+        0.25
+      ]
+    },
+    "mossy_stone": {
+      "file": "mossy_stone.png",
+      "atlas_col": 3,
+      "atlas_row": 0,
+      "uv": [
+        0.375,
+        0.0,
+        0.5,
+        0.25
+      ]
+    },
+    "cliff_stone": {
+      "file": "cliff_stone.png",
+      "atlas_col": 4,
+      "atlas_row": 0,
+      "uv": [
+        0.5,
+        0.0,
+        0.625,
+        0.25
+      ]
+    },
+    "wood_bark": {
+      "file": "wood_bark.png",
+      "atlas_col": 5,
+      "atlas_row": 0,
+      "uv": [
+        0.625,
+        0.0,
+        0.75,
+        0.25
+      ]
+    },
+    "wood_top": {
+      "file": "wood_top.png",
+      "atlas_col": 6,
+      "atlas_row": 0,
+      "uv": [
+        0.75,
+        0.0,
+        0.875,
+        0.25
+      ]
+    },
+    "leaves": {
+      "file": "leaves.png",
+      "atlas_col": 7,
+      "atlas_row": 0,
+      "uv": [
+        0.875,
+        0.0,
+        1.0,
+        0.25
+      ]
+    },
+    "anomaly_block": {
+      "file": "anomaly_block.png",
+      "atlas_col": 0,
+      "atlas_row": 1,
+      "uv": [
+        0.0,
+        0.25,
+        0.125,
+        0.5
+      ]
+    },
+    "anomaly_emissive": {
+      "file": "anomaly_emissive.png",
+      "atlas_col": 1,
+      "atlas_row": 1,
+      "uv": [
+        0.125,
+        0.25,
+        0.25,
+        0.5
+      ]
+    },
+    "ember": {
+      "file": "ember.png",
+      "atlas_col": 2,
+      "atlas_row": 1,
+      "uv": [
+        0.25,
+        0.25,
+        0.375,
+        0.5
+      ]
+    },
+    "flame": {
+      "file": "flame.png",
+      "atlas_col": 3,
+      "atlas_row": 1,
+      "uv": [
+        0.375,
+        0.25,
+        0.5,
+        0.5
+      ]
+    },
+    "sword_blade": {
+      "file": "sword_blade.png",
+      "atlas_col": 4,
+      "atlas_row": 1,
+      "uv": [
+        0.5,
+        0.25,
+        0.625,
+        0.5
+      ]
+    },
+    "hero_tunic": {
+      "file": "hero_tunic.png",
+      "atlas_col": 5,
+      "atlas_row": 1,
+      "uv": [
+        0.625,
+        0.25,
+        0.75,
+        0.5
+      ]
+    },
+    "shadow_enemy": {
+      "file": "shadow_enemy.png",
+      "atlas_col": 6,
+      "atlas_row": 1,
+      "uv": [
+        0.75,
+        0.25,
+        0.875,
+        0.5
+      ]
+    },
+    "fog_gradient": {
+      "file": "fog_gradient.png",
+      "atlas_col": 7,
+      "atlas_row": 1,
+      "uv": [
+        0.875,
+        0.25,
+        1.0,
+        0.5
+      ]
+    }
+  }
+}
