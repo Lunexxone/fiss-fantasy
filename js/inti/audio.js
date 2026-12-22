@@ -81,6 +81,7 @@ const SFX = (() => {
         'RAKA': 420,
         'TETUA BIMA': 220,
         'KIRA': 560,
+          'RAKA TUA': 260,
         'GOLEM ANOMALI': 115
       };
       const base = pitchMap[speaker] || 360;
@@ -97,6 +98,9 @@ const SFX = (() => {
     pickup() {
       tone(520, 0.07, 'square', 0.05, 780);
       setTimeout(() => tone(780, 0.09, 'square', 0.05, 1040), 55);
+    },
+    bell() {
+      [196, 392, 588].forEach((f, i) => setTimeout(() => tone(f, 1.1, 'sine', 0.09), i * 160));
     },
     chime() {
       const notes = [440, 554, 659, 880];
