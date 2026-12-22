@@ -9,31 +9,70 @@ updateHUD();
 let lastTime = performance.now();
 let emberTimer = 0;
 
+function easeOutCubic(x) {
+  return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+}
+
 function animate(now) {
   requestAnimationFrame(animate);
   const rawDt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
+  const tSec = now * 0.001;
 
   updateLighting(rawDt);
+  if (typeof Tekstur !== 'undefined') Tekstur.update(rawDt);
 
-  // Animate clouds & crystals always
+  // Awan melayang lebih luas (dunia 72x72)
   clouds.forEach(c => {
     c.mesh.position.x += c.speed * rawDt;
-    if (c.mesh.position.x > 34) c.mesh.position.x = -34;
-  });
-  crystals.forEach((cr, i) => {
-    cr.children[0].position.y = 0.72 + Math.sin(now * 0.002 + i) * 0.05;
+    if (c.mesh.position.x > 52) c.mesh.position.x = -52;
   });
 
-  // Animate campfires & embers
+  // Kristal anomali mengambang halus
+  crystals.forEach((cr, i) => {
+    cr.children[0].position.y = 0.75 + Math.sin(tSec * 2.1 + i * 1.1) * 0.07;
+  });
+
+  // Pohon bergoyang tertiup angin sepoi-sepoi
+  swayingTrees.forEach(tree => {
+    const ud = tree.userData;
+    if (ud && ud.canopy) {
+      ud.canopy.rotation.z = Math.sin(tSec * 1.2 + ud.phase) * 0.032;
+      ud.canopy.rotation.x = Math.cos(tSec * 0.9 + ud.phase) * 0.022;
+    }
+  });
+
+  // Brazier api sanctuary
+  braziers.forEach(br => {
+    const f = Math.sin(tSec * 14 + br.userData.phase) * 0.14;
+    br.userData.flame.scale.set(1 + f * 0.45, 1 + f, 1 + f * 0.45);
+    br.userData.flame.rotation.y += rawDt * 1.8;
+  });
+
+  // Kunang-kunang / partikel ambien melayang
+  fireflies.forEach(ff => {
+    const p = tSec * ff.spd + ff.phase;
+    ff.mesh.position.x = ff.baseX + Math.sin(p) * 1.2;
+    ff.mesh.position.y = ff.baseY + Math.sin(p * 1.6) * 0.45;
+    ff.mesh.position.z = ff.baseZ + Math.cos(p * 0.85) * 1.2;
+    const pulse = 0.75 + Math.sin(p * 3.1) * 0.35;
+    ff.mesh.scale.setScalar(pulse);
+  });
+
+  // Animasi napas lembut NPC
+  npcs.forEach((n, idx) => {
+    n.mesh.position.y = Math.sin(tSec * 2.2 + idx * 1.9) * 0.025;
+  });
+
+  // Api unggun & bara
   emberTimer += rawDt;
   campfires.forEach(cf => {
     const f = Math.sin(now * 0.015 + cf.x) * 0.14;
     cf.mesh.userData.flame1.scale.set(1 + f * 0.5, 1 + f, 1 + f * 0.5);
     cf.mesh.userData.flame2.scale.set(1 - f * 0.4, 1 - f * 0.8, 1 - f * 0.4);
-    cf.mesh.userData.light.intensity = 2.4 + Math.sin(now * 0.018 + cf.z) * 0.45;
+    cf.mesh.userData.light.intensity = 2.5 + Math.sin(now * 0.018 + cf.z) * 0.45;
     if (emberTimer > 0.18) {
-      spawnVoxelBurst(cf.x, 0.7, cf.z, Math.random() < 0.5 ? 0xff9f1c : 0xff5400, 1, 0.8, 0.13);
+      spawnVoxelBurst(cf.x, 0.7, cf.z, Math.random() < 0.5 ? 0xff9f1c : 0xff5400, 1, 0.85, 0.13);
     }
   });
   if (emberTimer > 0.18) emberTimer = 0;
@@ -48,16 +87,19 @@ function animate(now) {
   const dt = rawDt;
   Dialogue.update(dt);
 
-  // Title screen gentle camera orbit
+  // Orbit kamera judul melayang mengelilingi diorama 72x72
   if (gameState === 'title') {
-    const ang = now * 0.00022;
-    camera.position.set(Math.sin(ang) * 30, 24, 6 + Math.cos(ang) * 30);
-    camera.lookAt(0, 0.5, 6);
+    const ang = now * 0.00018;
+    camera.position.set(Math.sin(ang) * 40, 29, 4 + Math.cos(ang) * 40);
+    camera.lookAt(0, 0.5, 4);
     renderer.render(scene, camera);
     return;
   }
 
-  // Player movement & actions
+  let lookAheadX = 0;
+  let lookAheadZ = 0;
+
+  // Gerakan & animasi halus pemain
   if (gameState === 'playing' && !Dialogue.active && !modalOpen()) {
     player.attackCd = Math.max(0, player.attackCd - dt);
     player.dodgeCd = Math.max(0, player.dodgeCd - dt);
@@ -68,23 +110,38 @@ function animate(now) {
 
     // Regen stamina
     if (player.dodgeTimer <= 0 && player.attackTimer <= 0) {
-      player.st = Math.min(player.maxSt, player.st + 32 * dt);
+      player.st = Math.min(player.maxSt, player.st + 34 * dt);
     }
 
     const mv = getMoveInputVector();
     if (player.dodgeTimer > 0) {
       player.dodgeTimer -= dt;
-      player.x += player.dodgeDirX * 13.8 * dt;
-      player.z += player.dodgeDirZ * 13.8 * dt;
+      const dp = 1 - Math.max(0, player.dodgeTimer / 0.22);
+      const speedMult = 1.15 - dp * 0.35;
+      player.x += player.dodgeDirX * 14.2 * speedMult * dt;
+      player.z += player.dodgeDirZ * 14.2 * speedMult * dt;
+      player.targetRotY = Math.atan2(player.dodgeDirX, player.dodgeDirZ);
+      lookAheadX = player.dodgeDirX * 1.4;
+      lookAheadZ = player.dodgeDirZ * 1.4;
       spawnVoxelBurst(player.x, 0.2, player.z, 0xe8e2d5, 1, 1.2, 0.14);
     } else if (mv.len > 0) {
-      const spd = player.attackTimer > 0 ? 3.2 : 6.2;
+      const spd = player.attackTimer > 0 ? 3.5 : 6.6;
       player.x += mv.x * spd * dt;
       player.z += mv.z * spd * dt;
-      player.rotY = Math.atan2(mv.x, mv.z);
-      player.animTime += dt * 11;
+      player.targetRotY = Math.atan2(mv.x, mv.z);
+      player.animTime += dt * 11.5;
+      player.animBlend += (1 - player.animBlend) * Math.min(1, dt * 14);
+      lookAheadX = mv.x * 1.15;
+      lookAheadZ = mv.z * 1.15;
     } else {
-      player.animTime = 0;
+      player.animBlend += (0 - player.animBlend) * Math.min(1, dt * 11);
+    }
+
+    // Rotasi halus tanpa patah-patah
+    if (player.attackTimer > 0) {
+      player.rotY = lerpAngle(player.rotY, player.targetRotY !== undefined ? player.targetRotY : player.rotY, Math.min(1, dt * 20));
+    } else {
+      player.rotY = lerpAngle(player.rotY, player.targetRotY !== undefined ? player.targetRotY : player.rotY, Math.min(1, dt * 14));
     }
 
     player.x += player.vx * dt;
@@ -93,30 +150,41 @@ function animate(now) {
     player.vz *= Math.pow(0.05, dt);
     resolveCollisions(player, 0.52);
 
-    // Animate hero limbs & sword swing
+    // Animasi anggota tubuh Raka dengan blend jalan <-> napas diam
     const u = player.mesh.userData;
-    const swing = Math.sin(player.animTime);
-    u.legL.rotation.x = swing * 0.55;
-    u.legR.rotation.x = -swing * 0.55;
-    u.scarfTail.rotation.x = 0.2 + Math.abs(swing) * 0.45;
-    u.body.position.y = 0.72 + Math.abs(swing) * 0.06;
+    const b = player.animBlend;
+    const swing = Math.sin(player.animTime) * b;
+    const breath = Math.sin(tSec * 3.1) * (1 - b);
+
+    u.legL.rotation.x = swing * 0.6;
+    u.legR.rotation.x = -swing * 0.6;
+    u.scarfTail.rotation.x = 0.18 + Math.abs(swing) * 0.52 + Math.sin(tSec * 4.5) * 0.08;
+    u.body.position.y = 0.72 + Math.abs(swing) * 0.065 + breath * 0.022;
 
     if (player.attackTimer > 0) {
       player.attackTimer -= dt;
-      const p = 1 - player.attackTimer / 0.22;
+      const rawP = 1 - Math.max(0, player.attackTimer / 0.22);
+      const p = easeOutCubic(rawP);
       const dir = player.combo % 2 === 0 ? 1 : -1;
-      u.armR.rotation.y = dir * (-1.3 + p * 2.6);
-      u.armR.rotation.x = -0.35;
+      u.armR.rotation.y = dir * (-1.45 + p * 2.9);
+      u.armR.rotation.x = -0.4 + Math.sin(rawP * Math.PI) * 0.2;
+      u.body.rotation.y = dir * (-0.28 + p * 0.56);
     } else {
-      u.armR.rotation.y = 0;
-      u.armR.rotation.x = -swing * 0.35;
+      u.armR.rotation.y *= Math.pow(0.001, dt);
+      u.armR.rotation.x = -swing * 0.4 + breath * 0.04;
+      u.body.rotation.y *= Math.pow(0.001, dt);
     }
-    u.armL.rotation.x = swing * 0.35;
+    u.armL.rotation.x = swing * 0.4 - breath * 0.04;
 
-    // Dodge flash / tilt & hurt i-frame blink
-    player.mesh.position.set(player.x, player.dodgeTimer > 0 ? 0.22 : 0, player.z);
+    // Lompatan halus saat dodge roll & kedip i-frame
+    const targetY = player.dodgeTimer > 0 ? Math.sin((player.dodgeTimer / 0.22) * Math.PI) * 0.36 : 0;
+    const targetTilt = player.dodgeTimer > 0 ? 0.52 : b * 0.08;
+    player.mesh.position.x = player.x;
+    player.mesh.position.z = player.z;
+    player.mesh.position.y += (targetY - player.mesh.position.y) * Math.min(1, dt * 18);
     player.mesh.rotation.y = player.rotY;
-    player.mesh.rotation.x = player.dodgeTimer > 0 ? 0.45 : 0;
+    player.mesh.rotation.x += (targetTilt - player.mesh.rotation.x) * Math.min(1, dt * 16);
+
     if (player.invuln > 0 && player.dodgeTimer <= 0) {
       player.mesh.visible = (Math.floor(performance.now() / 65) % 2 === 0);
     } else {
@@ -136,7 +204,6 @@ function animate(now) {
       promptEl.classList.remove('show');
     }
 
-    // Update HUD smoothly
     updateHUD();
   } else {
     document.getElementById('interact-prompt').classList.remove('show');
@@ -172,16 +239,17 @@ function animate(now) {
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i];
     d.age += dt;
-    d.mesh.position.y = 0.45 + Math.sin(d.age * 4) * 0.12;
-    d.mesh.rotation.y += dt * 2.2;
+    d.mesh.position.y = 0.48 + Math.sin(d.age * 4) * 0.13;
+    d.mesh.rotation.y += dt * 2.4;
     const dist = Math.hypot(d.x - player.x, d.z - player.z);
-    if (dist < 2.6 && gameState === 'playing') {
-      d.x += ((player.x - d.x) / (dist || 1)) * 7.5 * dt;
-      d.z += ((player.z - d.z) / (dist || 1)) * 7.5 * dt;
+    if (dist < 3.0 && gameState === 'playing') {
+      const pull = Math.min(1, dt * 8);
+      d.x += ((player.x - d.x) / (dist || 1)) * 8.5 * pull;
+      d.z += ((player.z - d.z) / (dist || 1)) * 8.5 * pull;
       d.mesh.position.x = d.x;
       d.mesh.position.z = d.z;
     }
-    if (dist < 0.85 && gameState === 'playing') {
+    if (dist < 0.88 && gameState === 'playing') {
       player.inv[d.type] = (player.inv[d.type] || 0) + d.amount;
       SFX.pickup();
       const nameMap = { wood: 'Kayu', iron: 'Besi', ember: 'Inti Bara', core: 'Balok Inti', ration: 'Ransum', potion: 'Ramuan' };
@@ -235,23 +303,28 @@ function animate(now) {
     }
   }
 
-  // Breakable flash reset
+  // Breakable squash-and-stretch flash reset
   breakables.forEach(b => {
     if (!b.alive) return;
     if (b.flash > 0) {
       b.flash -= dt;
-      b.mesh.scale.setScalar(1.08);
+      b.mesh.scale.set(1.12, 0.9, 1.12);
     } else {
-      b.mesh.scale.setScalar(1);
+      b.mesh.scale.x += (1 - b.mesh.scale.x) * Math.min(1, dt * 16);
+      b.mesh.scale.y += (1 - b.mesh.scale.y) * Math.min(1, dt * 16);
+      b.mesh.scale.z += (1 - b.mesh.scale.z) * Math.min(1, dt * 16);
     }
   });
 
-  // Camera smooth follow + cutscene override + shake
-  const desiredTarget = camFocusOverride.active ? camFocusOverride.pos : new THREE.Vector3(player.x, 0, player.z);
-  camTarget.lerp(desiredTarget, Math.min(1, dt * 6));
+  // Kamera follow super halus + look-ahead + cutscene override + shake
+  const desiredTarget = camFocusOverride.active
+    ? camFocusOverride.pos
+    : new THREE.Vector3(player.x + lookAheadX, 0, player.z + lookAheadZ);
+  const camAlpha = 1 - Math.exp(-5.8 * dt);
+  camTarget.lerp(desiredTarget, camAlpha);
   targetFrustum = camFocusOverride.active ? camFocusOverride.zoom : baseFrustum;
   if (Math.abs(targetFrustum - currentFrustum) > 0.02) {
-    currentFrustum += (targetFrustum - currentFrustum) * Math.min(1, dt * 5);
+    currentFrustum += (targetFrustum - currentFrustum) * (1 - Math.exp(-5.2 * dt));
     updateCameraFrustum(currentFrustum);
   }
 
@@ -268,6 +341,11 @@ function animate(now) {
   camera.lookAt(camTarget.x, camTarget.y + 0.4, camTarget.z);
 
   renderer.render(scene, camera);
+
+  // Mini-map live update
+  if (typeof drawMinimap === 'function' && gameState === 'playing') {
+    drawMinimap();
+  }
 
   // Screen-space projected labels (NPC tags, enemy HP, floating damage)
   npcTags.forEach(({ npc, el }) => {

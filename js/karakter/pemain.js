@@ -4,6 +4,7 @@
 const player = {
   x: 0, z: 10.2, vx: 0, vz: 0,
   rotY: Math.PI,
+  targetRotY: Math.PI,
   hp: 100, maxHp: 100,
   st: 100, maxSt: 100,
   weaponLv: 1,
@@ -19,6 +20,7 @@ const player = {
   invuln: 0,
   hurtFlash: 0,
   animTime: 0,
+  animBlend: 0,
   mesh: buildHeroVoxel()
 };
 scene.add(player.mesh);

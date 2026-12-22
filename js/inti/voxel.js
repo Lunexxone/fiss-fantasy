@@ -17,9 +17,13 @@ function getVoxelMat(color, opts = {}) {
   const rough = opts.roughness !== undefined ? opts.roughness : 0.88;
   const metal = opts.metalness !== undefined ? opts.metalness : 0.04;
   const op = opts.opacity !== undefined ? opts.opacity : 1;
-  const k = `${color}_${em}_${ei}_${rough}_${metal}_${op}`;
+  const texName = opts.tex || '';
+  const rep = opts.texRepeat || [1, 1];
+  const bumpName = opts.bump === true ? texName : (opts.bump || '');
+  const bumpScale = opts.bumpScale !== undefined ? opts.bumpScale : 0.06;
+  const k = `${color}_${em}_${ei}_${rough}_${metal}_${op}_${texName}_${rep[0]}x${rep[1]}_${bumpName}_${bumpScale}`;
   if (!matCache.has(k)) {
-    matCache.set(k, new THREE.MeshStandardMaterial({
+    const matCfg = {
       color,
       emissive: em,
       emissiveIntensity: ei,
@@ -28,23 +32,39 @@ function getVoxelMat(color, opts = {}) {
       flatShading: true,
       transparent: op < 1,
       opacity: op
-    }));
+    };
+    if (texName && typeof Tekstur !== 'undefined') {
+      matCfg.map = Tekstur.get(texName, rep[0], rep[1]);
+    }
+    if (bumpName && typeof Tekstur !== 'undefined') {
+      matCfg.bumpMap = Tekstur.getBump(bumpName, rep[0], rep[1]);
+      matCfg.bumpScale = bumpScale;
+    }
+    matCache.set(k, new THREE.MeshStandardMaterial(matCfg));
   }
   return matCache.get(k);
 }
 
 function makeVoxel(w, h, d, color, x = 0, y = 0, z = 0, opts = {}) {
-  const mesh = new THREE.Mesh(getBoxGeo(w, h, d), opts.uniqueMat
-    ? new THREE.MeshStandardMaterial({
-        color,
-        emissive: opts.emissive || 0x000000,
-        emissiveIntensity: opts.emissiveIntensity || 0,
-        roughness: opts.roughness !== undefined ? opts.roughness : 0.85,
-        metalness: opts.metalness !== undefined ? opts.metalness : 0.05,
-        flatShading: true
-      })
-    : getVoxelMat(color, opts)
-  );
+  let mat;
+  if (opts.uniqueMat) {
+    const matCfg = {
+      color,
+      emissive: opts.emissive || 0x000000,
+      emissiveIntensity: opts.emissiveIntensity || 0,
+      roughness: opts.roughness !== undefined ? opts.roughness : 0.85,
+      metalness: opts.metalness !== undefined ? opts.metalness : 0.05,
+      flatShading: true
+    };
+    if (opts.tex && typeof Tekstur !== 'undefined') {
+      const rep = opts.texRepeat || [1, 1];
+      matCfg.map = Tekstur.get(opts.tex, rep[0], rep[1]);
+    }
+    mat = new THREE.MeshStandardMaterial(matCfg);
+  } else {
+    mat = getVoxelMat(color, opts);
+  }
+  const mesh = new THREE.Mesh(getBoxGeo(w, h, d), mat);
   mesh.position.set(x, y, z);
   mesh.castShadow = opts.castShadow !== false;
   mesh.receiveShadow = opts.receiveShadow !== false;
@@ -53,4 +73,10 @@ function makeVoxel(w, h, d, color, x = 0, y = 0, z = 0, opts = {}) {
     mesh.add(edges);
   }
   return mesh;
+}
+
+function lerpAngle(current, target, alpha) {
+  let diff = ((target - current + Math.PI) % (Math.PI * 2)) - Math.PI;
+  if (diff < -Math.PI) diff += Math.PI * 2;
+  return current + diff * alpha;
 }

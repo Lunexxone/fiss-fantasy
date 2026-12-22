@@ -11,20 +11,135 @@ function toast(msg) {
 }
 
 function updateHUD() {
-  document.getElementById('hp-fill').style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+  const hpPct = Math.max(0, (player.hp / player.maxHp) * 100);
+  const stPct = Math.max(0, (player.st / player.maxSt) * 100);
+  document.getElementById('hp-fill').style.width = `${hpPct}%`;
+  const hpTrail = document.getElementById('hp-trail');
+  if (hpTrail) hpTrail.style.width = `${hpPct}%`;
   document.getElementById('hp-text').textContent = `${Math.round(player.hp)}/${player.maxHp}`;
-  document.getElementById('st-fill').style.width = `${Math.max(0, (player.st / player.maxSt) * 100)}%`;
+  document.getElementById('st-fill').style.width = `${stPct}%`;
   document.getElementById('st-text').textContent = `${Math.round(player.st)}/${player.maxSt}`;
+  document.getElementById('hud-stats').classList.toggle('low-hp', hpPct <= 30);
+
+  const qpCount = document.getElementById('quick-potion-count');
+  if (qpCount) qpCount.textContent = player.inv.potion;
+  const qpBtn = document.getElementById('btn-quick-potion');
+  if (qpBtn) qpBtn.classList.toggle('empty', player.inv.potion <= 0);
 
   const invStrip = document.getElementById('inv-strip');
   invStrip.innerHTML = `
-    <span class="inv-chip"><span class="swatch" style="background:#9c6a3c"></span>${player.inv.wood}</span>
-    <span class="inv-chip"><span class="swatch" style="background:#c2cbd9"></span>${player.inv.iron}</span>
-    <span class="inv-chip"><span class="swatch" style="background:#ff7b29"></span>${player.inv.ember}</span>
-    <span class="inv-chip"><span class="swatch" style="background:#58e6ff"></span>${player.inv.core}</span>
-    <span class="inv-chip" title="Ransum"><span class="swatch" style="background:#eb9d3d"></span>Ransum:${player.inv.ration}</span>
-    <span class="inv-chip" title="Ramuan [R]"><span class="swatch" style="background:#e04f6b"></span>Ramuan:${player.inv.potion}</span>
+    <span class="inv-chip" title="Kayu"><span class="swatch" style="background:#9c6a3c"></span>${player.inv.wood}</span>
+    <span class="inv-chip" title="Balok Besi"><span class="swatch" style="background:#c2cbd9"></span>${player.inv.iron}</span>
+    <span class="inv-chip" title="Inti Bara"><span class="swatch" style="background:#ff7b29"></span>${player.inv.ember}</span>
+    <span class="inv-chip" title="Balok Inti"><span class="swatch" style="background:#58e6ff"></span>${player.inv.core}</span>
+    <span class="inv-chip" title="Ransum (Api Unggun)"><span class="swatch" style="background:#eb9d3d"></span>Ransum ${player.inv.ration}</span>
   `;
+}
+
+// Live Minimap Renderer
+const minimapCanvas = document.getElementById('minimap-canvas');
+const mmCtx = minimapCanvas ? minimapCanvas.getContext('2d') : null;
+
+function drawMinimap() {
+  if (!mmCtx || typeof WORLD_HALF === 'undefined') return;
+  const w = minimapCanvas.width;
+  const h = minimapCanvas.height;
+  const toX = (wx) => ((wx + WORLD_HALF) / (WORLD_HALF * 2)) * w;
+  const toY = (wz) => ((wz + WORLD_HALF) / (WORLD_HALF * 2)) * h;
+
+  // Latar rumput Lembah Balok
+  mmCtx.fillStyle = '#2d4d2a';
+  mmCtx.fillRect(0, 0, w, h);
+
+  // Bingkai tebing luar
+  mmCtx.strokeStyle = '#5f687a';
+  mmCtx.lineWidth = 4;
+  mmCtx.strokeRect(2, 2, w - 4, h - 4);
+
+  // Jalan batu utama
+  mmCtx.strokeStyle = '#8b92a1';
+  mmCtx.lineWidth = 3;
+  mmCtx.beginPath();
+  mmCtx.moveTo(toX(0), toY(-22));
+  mmCtx.lineTo(toX(0), toY(24));
+  mmCtx.moveTo(toX(-25), toY(4));
+  mmCtx.lineTo(toX(25), toY(4));
+  mmCtx.moveTo(toX(-19), toY(-3));
+  mmCtx.lineTo(toX(0), toY(-3));
+  mmCtx.moveTo(toX(2), toY(12.5));
+  mmCtx.lineTo(toX(14), toY(12.5));
+  mmCtx.moveTo(toX(18.5), toY(-16));
+  mmCtx.lineTo(toX(18.5), toY(4));
+  mmCtx.stroke();
+
+  // Danau Tenggara
+  mmCtx.fillStyle = '#3b8ec2';
+  mmCtx.fillRect(toX(11.5), toY(13.8), toX(25.5) - toX(11.5), toY(23.2) - toY(13.8));
+
+  // Altar Utara
+  mmCtx.fillStyle = '#4e5870';
+  mmCtx.fillRect(toX(-9.7), toY(-20.7), toX(9.7) - toX(-9.7), toY(-6.2) - toY(-20.7));
+  mmCtx.strokeStyle = '#58e6ff';
+  mmCtx.lineWidth = 1.5;
+  mmCtx.strokeRect(toX(-3.2), toY(-16.5), toX(3.2) - toX(-3.2), toY(-10.5) - toY(-16.5));
+
+  // Menara pengawas selatan-barat
+  mmCtx.fillStyle = '#a84336';
+  mmCtx.fillRect(toX(-15.5), toY(18.5), 6, 6);
+
+  // Api Unggun
+  mmCtx.fillStyle = '#ff9436';
+  campfires.forEach(cf => {
+    mmCtx.beginPath();
+    mmCtx.arc(toX(cf.x), toY(cf.z), 3, 0, Math.PI * 2);
+    mmCtx.fill();
+  });
+
+  // Rune aktif (berkedip)
+  const pulse = 3 + Math.sin(performance.now() * 0.008) * 1.4;
+  if (typeof runeObjs !== 'undefined') {
+    runeObjs.forEach(r => {
+      if (r.taken) return;
+      mmCtx.fillStyle = '#' + r.color.toString(16).padStart(6, '0');
+      mmCtx.beginPath();
+      mmCtx.arc(toX(r.x), toY(r.z), pulse, 0, Math.PI * 2);
+      mmCtx.fill();
+    });
+  }
+
+  // NPC (titik emas)
+  mmCtx.fillStyle = '#ffe066';
+  npcs.forEach(n => {
+    mmCtx.fillRect(toX(n.x) - 2.5, toY(n.z) - 2.5, 5, 5);
+  });
+
+  // Musuh & Bos (titik merah)
+  enemies.forEach(e => {
+    mmCtx.fillStyle = e.type === 'boss' ? '#ff2e55' : '#ff5e5e';
+    const r = e.type === 'boss' ? 4.5 : 2.6;
+    mmCtx.beginPath();
+    mmCtx.arc(toX(e.x), toY(e.z), r, 0, Math.PI * 2);
+    mmCtx.fill();
+  });
+
+  // Posisi & arah pemain (panah putih-sian)
+  const px = toX(player.x);
+  const py = toY(player.z);
+  mmCtx.save();
+  mmCtx.translate(px, py);
+  mmCtx.rotate(-player.rotY + Math.PI);
+  mmCtx.fillStyle = '#ffffff';
+  mmCtx.strokeStyle = '#0a0c12';
+  mmCtx.lineWidth = 1.5;
+  mmCtx.beginPath();
+  mmCtx.moveTo(0, -5);
+  mmCtx.lineTo(4, 4);
+  mmCtx.lineTo(0, 2);
+  mmCtx.lineTo(-4, 4);
+  mmCtx.closePath();
+  mmCtx.fill();
+  mmCtx.stroke();
+  mmCtx.restore();
 }
 
 // NPC World Name Tags
@@ -169,6 +284,8 @@ document.getElementById('btn-craft').onclick = () => toggleModal('craft-modal');
 document.getElementById('btn-close-craft').onclick = () => toggleModal('craft-modal', false);
 document.getElementById('btn-journal').onclick = () => toggleModal('journal-modal');
 document.getElementById('btn-close-journal').onclick = () => toggleModal('journal-modal', false);
+const btnQuickPotion = document.getElementById('btn-quick-potion');
+if (btnQuickPotion) btnQuickPotion.onclick = () => { SFX.unlock(); usePotion(); };
 document.getElementById('btn-mute').onclick = (e) => {
   const m = SFX.toggleMute();
   e.target.textContent = m ? 'SFX: OFF' : 'SFX: ON';

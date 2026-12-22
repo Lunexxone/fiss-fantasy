@@ -2,11 +2,11 @@
 
 // Tiga Rune Lembah + Altar Bos. Alur: 3 Balok Inti -> cari 3 rune -> nyalakan altar -> bos.
 const RUNES = [
-  { id: 'embun', name: 'Embun Tua', area: 'Hutan Dalam', x: 15.8, z: -5.8, color: 0x7be0ad, guard: ['rusher', 13.2, -7.8] },
-  { id: 'gema', name: 'Gema Retak', area: 'Reruntuhan', x: -14.8, z: -4.2, color: 0x58e6ff, guard: ['shooter', -16, -8.6] },
-  { id: 'bara', name: 'Bara Terakhir', area: 'Jurang terluar', x: 17.5, z: -15.5, color: 0xff7b29, guard: ['shooter', 15.2, -13.2] }
+  { id: 'embun', name: 'Embun Tua', area: 'Hutan Dalam', x: 22.5, z: -7.5, color: 0x7be0ad, guard: ['rusher', 19.8, -9.2] },
+  { id: 'gema', name: 'Gema Retak', area: 'Reruntuhan Barat', x: -24.5, z: -9.0, color: 0x58e6ff, guard: ['shooter', -22.2, -12.2] },
+  { id: 'bara', name: 'Bara Terakhir', area: 'Jurang Terluar', x: 22.8, z: -20.5, color: 0xff7b29, guard: ['shooter', 19.6, -18.2] }
 ];
-const ALTAR_POS = { x: 0, z: -12.5 };
+const ALTAR_POS = { x: 0, z: -13.5 };
 const runeObjs = [];
 let altarBusy = false;
 

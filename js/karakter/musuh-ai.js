@@ -27,14 +27,15 @@ function updateEnemies(dt) {
 
     if (e.type === 'rusher') {
       if (e.state === 'chase') {
-        e.rotY = Math.atan2(nx, nz);
+        e.rotY = lerpAngle(e.rotY, Math.atan2(nx, nz), Math.min(1, dt * 10));
         e.x += nx * e.speed * dt;
         e.z += nz * e.speed * dt;
-        // Leg scuttle
+        const t = performance.now() * 0.016;
         if (e.mesh.userData.legs) {
-          const t = performance.now() * 0.015;
-          e.mesh.userData.legs.forEach((l, idx) => l.position.y = 0.13 + Math.sin(t + idx * 1.5) * 0.06);
+          e.mesh.userData.legs.forEach((l, idx) => l.position.y = 0.13 + Math.sin(t + idx * 1.55) * 0.075);
         }
+        e.mesh.userData.core.position.y = 0.42 + Math.abs(Math.sin(t)) * 0.05;
+        e.mesh.rotation.x += (0.08 - e.mesh.rotation.x) * Math.min(1, dt * 10);
         if (dist < 4.2 && e.cd <= 0) {
           e.state = 'telegraph';
           e.stateTimer = 0.52;
@@ -42,20 +43,22 @@ function updateEnemies(dt) {
           e.chargeDirZ = nz;
           SFX.telegraph();
           spawnTelegraph(e.x + nx * 2.1, e.z + nz * 2.1, 1.1, 4.0, 0.52);
-          // Rotate telegraph nicely
           const tl = telegraphs[telegraphs.length - 1];
           tl.mesh.rotation.y = Math.atan2(nx, nz);
         }
       } else if (e.state === 'telegraph') {
         e.stateTimer -= dt;
-        e.mesh.position.x = e.x + (Math.random() - 0.5) * 0.14;
-        e.mesh.position.z = e.z + (Math.random() - 0.5) * 0.14;
+        e.rotY = lerpAngle(e.rotY, Math.atan2(e.chargeDirX, e.chargeDirZ), Math.min(1, dt * 14));
+        e.mesh.rotation.x += (-0.18 - e.mesh.rotation.x) * Math.min(1, dt * 12);
+        e.mesh.position.x = e.x + (Math.random() - 0.5) * 0.12;
+        e.mesh.position.z = e.z + (Math.random() - 0.5) * 0.12;
         if (e.stateTimer <= 0) {
           e.state = 'lunge';
           e.stateTimer = 0.28;
         }
       } else if (e.state === 'lunge') {
         e.stateTimer -= dt;
+        e.mesh.rotation.x += (0.28 - e.mesh.rotation.x) * Math.min(1, dt * 16);
         e.x += e.chargeDirX * 13.5 * dt;
         e.z += e.chargeDirZ * 13.5 * dt;
         if (dist < e.radius + 0.65) damagePlayer(e.dmg, e.x, e.z);
@@ -65,8 +68,13 @@ function updateEnemies(dt) {
         }
       }
     } else if (e.type === 'shooter') {
-      e.rotY = Math.atan2(nx, nz);
-      if (e.mesh.userData.orb) e.mesh.userData.orb.rotation.y += dt * 2.5;
+      e.rotY = lerpAngle(e.rotY, Math.atan2(nx, nz), Math.min(1, dt * 7));
+      const t = performance.now() * 0.004;
+      if (e.mesh.userData.orb) {
+        e.mesh.userData.orb.rotation.y += dt * 3.0;
+        e.mesh.userData.orb.position.y = 1.72 + Math.sin(t * 1.4 + e.x) * 0.1;
+      }
+      e.mesh.userData.core.position.y = 0.95 + Math.sin(t + e.z) * 0.05;
       if (e.state === 'chase') {
         if (dist > 8.5) {
           e.x += nx * e.speed * dt;
@@ -86,7 +94,9 @@ function updateEnemies(dt) {
         }
       } else if (e.state === 'telegraph') {
         e.stateTimer -= dt;
+        if (e.mesh.userData.orb) e.mesh.userData.orb.scale.setScalar(1 + Math.sin(performance.now() * 0.03) * 0.18);
         if (e.stateTimer <= 0) {
+          if (e.mesh.userData.orb) e.mesh.userData.orb.scale.setScalar(1);
           spawnProjectile(e.x + e.chargeDirX * 0.9, e.z + e.chargeDirZ * 0.9, e.chargeDirX * 10.5, e.chargeDirZ * 10.5, e.dmg, 0xff6b21, 0.45);
           SFX.swing(1);
           e.state = 'chase';
@@ -96,20 +106,29 @@ function updateEnemies(dt) {
     } else if (e.type === 'boss') {
       const bFill = document.getElementById('boss-fill');
       const bTxt = document.getElementById('boss-hp-text');
-      bFill.style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
+      const bWrap = document.getElementById('boss-bar-wrap');
+      const pct = Math.max(0, (e.hp / e.maxHp) * 100);
+      bFill.style.width = `${pct}%`;
+      if (bWrap) bWrap.classList.toggle('enraged', pct < 50);
       bTxt.textContent = `${Math.max(0, Math.round(e.hp))} / ${e.maxHp}`;
 
-      // Floating shoulder cubes
       const t = performance.now() * 0.004;
-      e.mesh.userData.shoulderL.position.y = 3.35 + Math.sin(t) * 0.18;
-      e.mesh.userData.shoulderR.position.y = 3.35 + Math.cos(t) * 0.18;
+      e.mesh.userData.shoulderL.position.y = 3.35 + Math.sin(t) * 0.22;
+      e.mesh.userData.shoulderL.rotation.y += dt * 1.4;
+      e.mesh.userData.shoulderR.position.y = 3.35 + Math.cos(t) * 0.22;
+      e.mesh.userData.shoulderR.rotation.y -= dt * 1.4;
+      if (e.mesh.userData.chestCore) {
+        e.mesh.userData.chestCore.scale.setScalar(1 + Math.sin(t * 2.5) * 0.08);
+      }
 
       if (e.state === 'chase') {
-        e.rotY = Math.atan2(nx, nz);
+        e.rotY = lerpAngle(e.rotY, Math.atan2(nx, nz), Math.min(1, dt * 5));
         e.x += nx * e.speed * dt;
         e.z += nz * e.speed * dt;
-        e.mesh.userData.legL.position.y = 0.55 + Math.abs(Math.sin(t * 2)) * 0.15;
-        e.mesh.userData.legR.position.y = 0.55 + Math.abs(Math.cos(t * 2)) * 0.15;
+        e.mesh.userData.legL.position.y = 0.55 + Math.abs(Math.sin(t * 1.8)) * 0.16;
+        e.mesh.userData.legR.position.y = 0.55 + Math.abs(Math.cos(t * 1.8)) * 0.16;
+        e.mesh.userData.armL.rotation.x += (Math.sin(t * 1.8) * 0.28 - e.mesh.userData.armL.rotation.x) * Math.min(1, dt * 8);
+        e.mesh.userData.armR.rotation.x += (-Math.sin(t * 1.8) * 0.28 - e.mesh.userData.armR.rotation.x) * Math.min(1, dt * 8);
         if (e.cd <= 0) {
           e.state = 'telegraph';
           e.patternIdx = (e.patternIdx + 1) % 3;
@@ -117,16 +136,13 @@ function updateEnemies(dt) {
           e.chargeDirZ = nz;
           SFX.telegraph();
           if (e.patternIdx === 0) {
-            // Slam ring
             e.stateTimer = 0.85;
             spawnTelegraph(e.x, e.z, 7.2, 7.2, 0.85, 0xff2e3b);
           } else if (e.patternIdx === 1) {
-            // Spread barrage
             e.stateTimer = 0.72;
             spawnTelegraph(e.x + nx * 3.5, e.z + nz * 3.5, 4.2, 5.2, 0.72, 0xff7b29);
             telegraphs[telegraphs.length - 1].mesh.rotation.y = Math.atan2(nx, nz);
           } else {
-            // Charge corridor
             e.stateTimer = 0.78;
             spawnTelegraph(e.x + nx * 5.0, e.z + nz * 5.0, 2.8, 10.5, 0.78, 0xff2e3b);
             telegraphs[telegraphs.length - 1].mesh.rotation.y = Math.atan2(nx, nz);
@@ -134,19 +150,22 @@ function updateEnemies(dt) {
         }
       } else if (e.state === 'telegraph') {
         e.stateTimer -= dt;
-        e.mesh.userData.armL.rotation.x = -1.6;
-        e.mesh.userData.armR.rotation.x = -1.6;
+        const armTarget = -1.75;
+        e.mesh.userData.armL.rotation.x += (armTarget - e.mesh.userData.armL.rotation.x) * Math.min(1, dt * 9);
+        e.mesh.userData.armR.rotation.x += (armTarget - e.mesh.userData.armR.rotation.x) * Math.min(1, dt * 9);
         if (e.stateTimer <= 0) {
-          e.mesh.userData.armL.rotation.x = 0;
-          e.mesh.userData.armR.rotation.x = 0;
           if (e.patternIdx === 0) {
+            e.mesh.userData.armL.rotation.x = 0.6;
+            e.mesh.userData.armR.rotation.x = 0.6;
             SFX.slam();
             shakePower = Math.max(shakePower, 0.75);
-            spawnVoxelBurst(e.x, 0.4, e.z, 0x58e6ff, 22, 8.5, 0.28);
+            spawnVoxelBurst(e.x, 0.4, e.z, 0x58e6ff, 24, 9.0, 0.28);
             if (dist < 4.1) damagePlayer(e.dmg + 4, e.x, e.z);
             e.state = 'chase';
             e.cd = 1.65;
           } else if (e.patternIdx === 1) {
+            e.mesh.userData.armL.rotation.x = 0.2;
+            e.mesh.userData.armR.rotation.x = 0.2;
             const baseAng = Math.atan2(e.chargeDirX, e.chargeDirZ);
             for (let k = -2; k <= 2; k++) {
               const a = baseAng + k * 0.28;
@@ -179,7 +198,9 @@ function updateEnemies(dt) {
     resolveCollisions(e, e.radius);
 
     if (e.state !== 'telegraph') {
-      e.mesh.position.set(e.x, 0, e.z);
+      e.mesh.position.x += (e.x - e.mesh.position.x) * Math.min(1, dt * 18);
+      e.mesh.position.z += (e.z - e.mesh.position.z) * Math.min(1, dt * 18);
+      e.mesh.position.y = 0;
     }
     e.mesh.rotation.y = e.rotY;
   }

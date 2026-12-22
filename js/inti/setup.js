@@ -11,10 +11,10 @@ renderer.toneMappingExposure = 1.0; // warna dipakai apa adanya (tanpa koreksi s
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8cc9e8);
-scene.fog = new THREE.Fog(0x8cc9e8, 36, 78);
+scene.fog = new THREE.Fog(0x8cc9e8, 46, 112);
 
 const aspect = window.innerWidth / window.innerHeight;
-let baseFrustum = 15.5;
+let baseFrustum = 16.5;
 let currentFrustum = baseFrustum;
 let targetFrustum = baseFrustum;
 const camera = new THREE.OrthographicCamera(
@@ -23,7 +23,7 @@ const camera = new THREE.OrthographicCamera(
   currentFrustum / 2,
   -currentFrustum / 2,
   0.5,
-  160
+  210
 );
 
 const CAM_OFFSET = new THREE.Vector3(24, 24, 24);

@@ -28,18 +28,27 @@
     <div id="hud-top">
       <div id="hud-stats" class="voxel-panel">
         <div class="stat-header">
-          <span>RAKA</span>
-          <span id="weapon-label">Pedang Kayu Lv.1</span>
+          <div class="hero-id">
+            <span class="hero-badge" aria-hidden="true">R</span>
+            <div>
+              <div class="hero-name">RAKA</div>
+              <div id="weapon-label">Pedang Kayu Lv.1</div>
+            </div>
+          </div>
+          <button class="quick-potion-btn interactive" id="btn-quick-potion" title="Minum Ramuan [R]">
+            <span class="swatch potion-dot"></span><span id="quick-potion-count">2</span>
+          </button>
         </div>
         <div class="bar-row">
-          <span class="bar-label">HP</span>
+          <span class="bar-label hp-lbl">HP</span>
           <div class="bar-track">
+            <div class="bar-trail hp" id="hp-trail"></div>
             <div class="bar-fill hp" id="hp-fill"></div>
             <div class="bar-text" id="hp-text">100/100</div>
           </div>
         </div>
         <div class="bar-row">
-          <span class="bar-label">ST</span>
+          <span class="bar-label st-lbl">ST</span>
           <div class="bar-track">
             <div class="bar-fill st" id="st-fill"></div>
             <div class="bar-text" id="st-text">100/100</div>
@@ -58,6 +67,10 @@
           <button class="voxel-btn secondary" id="btn-craft" title="Crafting [C]">Craft [C]</button>
           <button class="voxel-btn secondary" id="btn-journal" title="Jurnal [J]">Jurnal [J]</button>
           <button class="voxel-btn secondary" id="btn-mute" title="Audio">SFX: ON</button>
+        </div>
+        <div id="minimap-wrap" class="voxel-panel" title="Peta Lembah Balok">
+          <div class="minimap-title">PETA LEMBAH <span class="compass-n">U</span></div>
+          <canvas id="minimap-canvas" width="136" height="136"></canvas>
         </div>
       </div>
     </div>
@@ -172,6 +185,7 @@
   </script>
   <script src="js/inti/setup.js"></script>
   <script src="js/inti/audio.js"></script>
+  <script src="js/inti/tekstur.js"></script>
   <script src="js/inti/voxel.js"></script>
   <script src="js/karakter/model.js"></script>
   <script src="js/dunia/objek.js"></script>
