@@ -231,13 +231,17 @@ function tryInteract() {
   else restAtCampfire(target.obj);
 }
 
+// Diisi joystick layar sentuh (js/sistem/sentuh.js)
+const touchMove = { x: 0, z: 0 };
+
 function getMoveInputVector() {
   let ix = 0, iz = 0;
   if (keys.has('w') || keys.has('arrowup')) iz -= 1;
   if (keys.has('s') || keys.has('arrowdown')) iz += 1;
   if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
   if (keys.has('d') || keys.has('arrowright')) ix += 1;
-  if (ix === 0 && iz === 0) return { x: 0, z: 0, len: 0 };
+  ix += touchMove.x; iz += touchMove.z;
+  if (Math.hypot(ix, iz) < 0.2) return { x: 0, z: 0, len: 0 };
   // Align movement to isometric camera diagonal (+X,+Z is bottom-right)
   const worldX = ix + iz;
   const worldZ = iz - ix;
