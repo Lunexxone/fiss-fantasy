@@ -9,6 +9,8 @@ function saveGame(silent = false) {
     questId: Story.questId,
     rushersKilled: Story.rushersKilled,
     coresCollected: Story.coresCollected,
+    runes: Story.runes,
+    rakaMet: Story.rakaMet,
     bossDefeated: Story.bossDefeated,
     bimaBonusGiven: Story.bimaBonusGiven,
     kiraBonusGiven: Story.kiraBonusGiven,
@@ -39,6 +41,8 @@ function loadSave() {
     Story.questId = d.questId || 'talk_bima';
     Story.rushersKilled = d.rushersKilled || 0;
     Story.coresCollected = d.coresCollected || 0;
+    Story.runes = Array.isArray(d.runes) ? d.runes : [];
+    Story.rakaMet = !!d.rakaMet;
     Story.bossDefeated = !!d.bossDefeated;
     Story.bimaBonusGiven = !!d.bimaBonusGiven;
     Story.kiraBonusGiven = !!d.kiraBonusGiven;
@@ -58,6 +62,7 @@ function loadSave() {
     updateHUD();
     if (Story.questId === 'kill_rushers') spawnChapter1Enemies();
     if (Story.questId === 'collect_cores') spawnChapter2Enemies();
+    if (Story.questId === 'collect_runes') spawnRunes();
     if (Story.questId === 'defeat_boss' && !Story.bossDefeated) {
       spawnEnemy('boss', 0, -13.5);
       document.getElementById('boss-bar-wrap').classList.add('show');

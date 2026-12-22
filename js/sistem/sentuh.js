@@ -71,7 +71,7 @@ bindBtn('tb-potion', usePotion);
   touchUI.classList.toggle('off', hidden);
   if (!hidden) {
     const t = getNearestInteractable();
-    document.querySelector('#tb-interact small').textContent = !t ? 'Aksi' : (t.type === 'npc' ? 'Bicara' : 'Istirahat');
+    document.querySelector('#tb-interact small').textContent = !t ? 'Aksi' : (t.type === 'npc' ? 'Bicara' : t.type === 'altar' ? 'Altar' : 'Istirahat');
     document.getElementById('tb-interact').classList.toggle('ready', !!t);
   }
   requestAnimationFrame(syncTouchUI);

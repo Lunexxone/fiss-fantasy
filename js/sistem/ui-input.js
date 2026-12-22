@@ -211,6 +211,7 @@ function usePotion() {
 }
 
 function getNearestInteractable() {
+  if (nearAltar()) return { type: 'altar', obj: null, label: '[E] Nyalakan Altar Bos' };
   for (const n of npcs) {
     if (Math.hypot(n.x - player.x, n.z - player.z) < 2.8) {
       return { type: 'npc', obj: n, label: `[E] Bicara dengan ${n.name}` };
@@ -228,6 +229,7 @@ function tryInteract() {
   const target = getNearestInteractable();
   if (!target) return;
   if (target.type === 'npc') interactNPC(target.obj);
+  else if (target.type === 'altar') activateAltar();
   else restAtCampfire(target.obj);
 }
 
