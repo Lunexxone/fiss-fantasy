@@ -142,6 +142,8 @@ function animate(now) {
     document.getElementById('interact-prompt').classList.remove('show');
   }
 
+  updateRunes(dt);
+
   // Projectiles update
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
@@ -188,7 +190,7 @@ function animate(now) {
         Story.coresCollected += d.amount;
         Story.updateHUD();
         if (Story.coresCollected >= 3) {
-          setTimeout(() => triggerChapter3Boss(), 500);
+          setTimeout(() => startRuneQuest(), 500);
         }
       }
       scene.remove(d.mesh);
