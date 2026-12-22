@@ -10,6 +10,7 @@ function drawVoxelPortrait(speaker) {
   const bg = speaker === 'RAKA' ? '#1c2d36'
     : speaker === 'TETUA BIMA' ? '#33241a'
     : speaker === 'KIRA' ? '#1b2c40'
+    : speaker === 'RAKA TUA' ? '#1f2a1c'
     : '#2e1622';
   pCtx.fillStyle = bg;
   pCtx.fillRect(0, 0, 48, 48);
@@ -38,6 +39,14 @@ function drawVoxelPortrait(speaker) {
     px(26, 19, 4, 4, '#1a1d24');
     px(17, 17, 6, 2, '#d8dce3'); // brows
     px(25, 17, 6, 2, '#d8dce3');
+  } else if (speaker === 'RAKA TUA') {
+    px(8, 34, 32, 14, '#3f4a3a');
+    px(14, 13, 20, 19, '#d9a97f');
+    px(11, 7, 26, 12, '#3f4a3a');
+    px(13, 25, 22, 10, '#b9b2a6');
+    px(18, 19, 4, 4, '#1a1d24');
+    px(26, 19, 4, 4, '#1a1d24');
+    px(37, 34, 5, 8, '#ff7b29');
   } else if (speaker === 'KIRA') {
     px(10, 34, 28, 14, '#3b6e9c');
     px(14, 14, 20, 18, '#f2caa2');

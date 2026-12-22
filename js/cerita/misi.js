@@ -6,6 +6,8 @@ const Story = {
   questId: 'talk_bima',
   rushersKilled: 0,
   coresCollected: 0,
+  runes: [],
+  rakaMet: false,
   bossDefeated: false,
   bimaBonusGiven: false,
   kiraBonusGiven: false,
@@ -30,6 +32,12 @@ const Story = {
     } else if (this.questId === 'collect_cores') {
       title.textContent = 'Kumpulkan Balok Inti';
       desc.textContent = `Kalahkan Pelontar Bara / ambil Balok Inti (${this.coresCollected}/3).`;
+    } else if (this.questId === 'collect_runes') {
+      title.textContent = 'Tiga Rune Lembah';
+      desc.textContent = `Temukan rune (${this.runes.length}/3). Penjaganya tangguh; rune pertama di Reruntuhan Barat.`;
+    } else if (this.questId === 'activate_altar') {
+      title.textContent = 'Nyalakan Altar Bos';
+      desc.textContent = 'Bawa semua rune ke Altar Utara dan nyalakan segelnya [E].';
     } else if (this.questId === 'defeat_boss') {
       title.textContent = 'Jantung Anomali';
       desc.textContent = 'Kalahkan Golem Anomali di Altar Utara!';
@@ -55,6 +63,7 @@ function showChapterBanner(sub, main) {
 }
 
 function interactNPC(npc) {
+  if (npc.id === 'raka') return interactRaka(npc);
   if (npc.id === 'bima') {
     if (Story.questId === 'talk_bima') {
       Dialogue.start([
