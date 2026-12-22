@@ -7,7 +7,7 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMappingExposure = 1.0; // warna dipakai apa adanya (tanpa koreksi sRGB yang membuat pucat)
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8cc9e8);
