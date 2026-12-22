@@ -41,19 +41,19 @@ scene.add(altarLight);
 const LIGHTING_PRESETS = {
   1: { // Siang hangat (Babak 1)
     bg: 0x8cc9e8, fog: 0x8cc9e8,
-    hemiSky: 0xd4f0ff, hemiGnd: 0x526b42, hemiInt: 0.78,
-    sunCol: 0xfff2cc, sunInt: 1.2, sunPos: [20, 34, 18],
+    hemiSky: 0xd4f0ff, hemiGnd: 0x526b42, hemiInt: 0.55,
+    sunCol: 0xfff2cc, sunInt: 0.95, sunPos: [20, 34, 18],
     rimCol: 0x99d0ff, rimInt: 0.25, altarInt: 0.6
   },
   2: { // Senja oranye panjang (Babak 2)
     bg: 0xd98a6c, fog: 0xd48361,
-    hemiSky: 0xffb38a, hemiGnd: 0x452d36, hemiInt: 0.62,
-    sunCol: 0xff914d, sunInt: 1.25, sunPos: [-30, 15, 14],
+    hemiSky: 0xffb38a, hemiGnd: 0x452d36, hemiInt: 0.5,
+    sunCol: 0xff914d, sunInt: 1.0, sunPos: [-30, 15, 14],
     rimCol: 0x6c80c9, rimInt: 0.38, altarInt: 1.5
   },
   3: { // Malam biru tua (Babak 3 - Boss)
     bg: 0x18233c, fog: 0x1b2845,
-    hemiSky: 0x4a6aa8, hemiGnd: 0x161b29, hemiInt: 0.48,
+    hemiSky: 0x4a6aa8, hemiGnd: 0x161b29, hemiInt: 0.42,
     sunCol: 0x8eb8ff, sunInt: 0.62, sunPos: [16, 26, -16],
     rimCol: 0x45d9ff, rimInt: 0.4, altarInt: 3.4
   }
