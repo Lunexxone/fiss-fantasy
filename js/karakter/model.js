@@ -79,6 +79,18 @@ function buildNpcVoxel(type) {
     // Lantern staff
     g.add(makeVoxel(0.12, 1.75, 0.12, 0x4f3521, 0.56, 0.88, 0.18));
     g.add(makeVoxel(0.28, 0.28, 0.28, 0xffc857, 0.56, 1.72, 0.18, { emissive: 0xff9f1c, emissiveIntensity: 0.9, castShadow: false }));
+  } else if (type === 'raka') {
+    // Raka Tua: penjaga bara, jubah lumut + lentera bara
+    g.add(makeVoxel(0.7, 0.9, 0.46, 0x3f4a3a, 0, 0.45, 0, { edges: true }));
+    g.add(makeVoxel(0.78, 0.26, 0.52, 0x6b5a3a, 0, 0.86, 0, { edges: true }));
+    const head = makeVoxel(0.6, 0.56, 0.56, 0xd9a97f, 0, 1.26, 0, { edges: true });
+    head.add(makeVoxel(0.7, 0.3, 0.66, 0x3f4a3a, 0, 0.2, -0.02));
+    head.add(makeVoxel(0.4, 0.26, 0.16, 0xb9b2a6, 0, -0.24, 0.26));
+    head.add(makeVoxel(0.1, 0.1, 0.05, 0x1a1d24, -0.14, 0.02, 0.29));
+    head.add(makeVoxel(0.1, 0.1, 0.05, 0x1a1d24, 0.14, 0.02, 0.29));
+    g.add(head);
+    g.add(makeVoxel(0.1, 1.2, 0.1, 0x4f3521, -0.56, 0.6, 0.2));
+    g.add(makeVoxel(0.26, 0.3, 0.26, 0xff7b29, -0.56, 1.3, 0.2, { emissive: 0xff4500, emissiveIntensity: 1.1, castShadow: false }));
   } else {
     // Kira (Researcher with glasses, cyan coat, backpack)
     g.add(makeVoxel(0.26, 0.4, 0.26, 0x263147, -0.16, 0.2, 0, { edges: true }));
