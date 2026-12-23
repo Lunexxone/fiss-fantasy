@@ -20,6 +20,10 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 23 Desember 2026: Lobby tanpa gambar
+- Gambar lobby dihapus; latar kembali ke pemandangan 3D yang berputar.
+- Judul dan menu lobby (Mulai, Lanjutkan, Jurnal Cerita, Pengaturan) tetap dipakai.
+
 ### 23 Desember 2026: Lobby
 - Layar awal baru dengan gambar lobby Lembah Fantasy (`assets/lobby.jpg`).
 - Menu: Mulai Petualangan, Lanjutkan (aktif kalau ada save), Jurnal Cerita, Pengaturan.
