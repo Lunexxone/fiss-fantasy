@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LEMBAH BALOK: Gema Anomali — Voxel Action-Adventure Survival</title>
+  <title>LEMBAH FANTASY: Gema Anomali — Voxel Action-Adventure Survival</title>
   <meta name="description" content="Game petualangan survival 3D isometrik bergaya Voxel Art dengan fokus cerita, dialog bercabang, crafting ringan, dan pertarungan taktis." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="css/style.css" />
@@ -127,24 +127,28 @@
 
   <!-- Title Screen -->
   <div id="title-screen">
-    <div class="title-card voxel-panel">
-      <div class="title-kicker">VOXEL ACTION-ADVENTURE SURVIVAL</div>
-      <h1 class="title-heading">LEMBAH BALOK</h1>
-      <p class="title-sub">
-        <strong>Gema Anomali</strong> — Bertahan hidup di lembah balok terisolasi, kumpulkan petunjuk para penyintas, hadapi serangan berpola musuh, dan hancurkan Golem Anomali di Altar Utara.
-      </p>
-      <div class="title-actions">
-        <button class="voxel-btn accent" id="btn-start">MULAI PETUALANGAN</button>
-        <button class="voxel-btn secondary" id="btn-continue" style="display:none;">LANJUTKAN SAVE</button>
+    <div id="lobby-stage">
+      <img src="assets/lobby.jpg" alt="Lembah Fantasy" />
+      <nav id="lobby-menu" aria-label="Menu utama">
+        <button type="button" id="btn-start"><span>MULAI PETUALANGAN</span></button>
+        <button type="button" id="btn-continue"><span>LANJUTKAN</span></button>
+        <button type="button" id="btn-lobby-journal"><span>JURNAL CERITA</span></button>
+        <button type="button" id="btn-settings"><span>PENGATURAN</span></button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Pengaturan -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal-card voxel-panel interactive">
+      <div class="modal-header">
+        <h2 class="modal-title">PENGATURAN</h2>
+        <button class="voxel-btn secondary" id="btn-close-settings">Tutup</button>
       </div>
-      <div class="controls-mini">
-        <kbd>WASD</kbd> Gerak &nbsp;·&nbsp; <kbd>Geser</kbd> / <kbd>←→</kbd> Putar Kamera &nbsp;·&nbsp;
-        <kbd>Klik Kiri</kbd> / <kbd>F</kbd> Serang Pedang &nbsp;·&nbsp;
-        <kbd>Space</kbd> Dodge Roll<br />
-        <kbd>E</kbd> Bicara / Api Unggun &nbsp;·&nbsp;
-        <kbd>R</kbd> Minum Ramuan &nbsp;·&nbsp;
-        <kbd>C</kbd> Crafting &nbsp;·&nbsp;
-        <kbd>J</kbd> Jurnal Misi
+      <div class="settings-list">
+        <button class="voxel-btn secondary" id="btn-set-sfx">SUARA: ON</button>
+        <button class="voxel-btn secondary" id="btn-set-full">LAYAR PENUH</button>
+        <button class="voxel-btn secondary" id="btn-set-reset">HAPUS SAVE</button>
       </div>
     </div>
   </div>
@@ -207,6 +211,7 @@
   <script src="js/sistem/simpan-crafting.js"></script>
   <script src="js/sistem/ui-input.js"></script>
   <script src="js/sistem/sentuh.js"></script>
+  <script src="js/sistem/lobby.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

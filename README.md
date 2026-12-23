@@ -20,6 +20,12 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 23 Desember 2026: Lobby
+- Layar awal baru dengan gambar lobby Lembah Fantasy (`assets/lobby.jpg`).
+- Menu: Mulai Petualangan, Lanjutkan (aktif kalau ada save), Jurnal Cerita, Pengaturan.
+- Pengaturan: suara, layar penuh, hapus save.
+- Di HP posisi tegak, tombol tampil di bawah gambar.
+
 ### 23 Desember 2026: Hutan, gerakan, musuh, dan mini boss
 - Blok pembatas di tepi peta diganti hutan.
 - Gapura, tembok reruntuhan, dan menara pengawas dirapikan.

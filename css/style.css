@@ -808,3 +808,41 @@ canvas#game-canvas { touch-action: none; }
   color: #fff; background: rgba(20, 24, 34, 0.6); border: 2px solid rgba(231, 212, 171, 0.6);
 }
 @media (pointer: coarse) { #btn-fullscreen { display: block; } }
+
+/* === Lobby === */
+#title-screen { padding: 0; background: #16232b; overflow: auto; }
+#lobby-stage {
+  position: relative; flex: none;
+  width: min(100vw, 177.78vh); aspect-ratio: 16 / 9;
+}
+#lobby-stage img { display: block; width: 100%; height: 100%; }
+/* Tombol transparan tepat di atas tombol pada gambar */
+#lobby-menu button {
+  position: absolute; left: 6.95%; width: 22.5%; height: 6.9%;
+  background: transparent; border: 0; border-radius: 4px; cursor: pointer; padding: 0;
+}
+#lobby-menu button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#lobby-menu button:hover, #lobby-menu button:focus-visible { box-shadow: 0 0 0 3px #ffd98a, 0 0 18px #ffb84a; outline: 0; }
+#btn-start { top: 54.7%; }
+#btn-continue { top: 63.7%; }
+#btn-lobby-journal { top: 72.6%; }
+#btn-settings { top: 81.5%; }
+#btn-continue.disabled { background: rgba(10, 14, 20, 0.55) !important; cursor: not-allowed; box-shadow: none !important; }
+
+/* HP posisi tegak: gambar di atas, tombol besar di bawah */
+@media (orientation: portrait) {
+  #lobby-stage { width: 100%; max-width: 560px; aspect-ratio: auto; margin: auto 0; }
+  #lobby-stage img { height: 62vw; max-height: 350px; object-fit: cover; object-position: 50% 0; }
+  #lobby-menu { display: flex; flex-direction: column; gap: 10px; padding: 18px 24px; }
+  #lobby-menu button {
+    position: static; width: 100%; height: 48px;
+    background: #2b3646; border: 2px solid #6d7c94; color: #fff; font: inherit; font-weight: 700;
+  }
+  #lobby-menu button span { position: static; width: auto; height: auto; clip-path: none; }
+  #btn-start { background: #7a5530 !important; border-color: #ffd98a !important; }
+  #btn-continue.disabled { opacity: 0.45; }
+}
+
+#journal-modal, #settings-modal { z-index: 40; }
+.settings-list { display: flex; flex-direction: column; gap: 10px; }
+body:has(#title-screen:not([style*="none"])) #btn-fullscreen { left: auto; right: 12px; transform: none; }
