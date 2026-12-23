@@ -1,6 +1,6 @@
 'use strict';
 
-// === 1. Setup Three.js & Kamera Isometrik ===
+// === 1. Setup Three.js & Kamera Over-the-Shoulder ===
 const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -13,39 +13,23 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8cc9e8);
 scene.fog = new THREE.Fog(0x8cc9e8, 46, 112);
 
-const aspect = window.innerWidth / window.innerHeight;
-let baseFrustum = 16.5;
-let currentFrustum = baseFrustum;
-let targetFrustum = baseFrustum;
-const camera = new THREE.OrthographicCamera(
-  (-currentFrustum * aspect) / 2,
-  (currentFrustum * aspect) / 2,
-  currentFrustum / 2,
-  -currentFrustum / 2,
-  0.5,
-  210
-);
+// Kamera over-the-shoulder: di belakang bahu kanan Raka
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.3, 210);
 
-const CAM_OFFSET = new THREE.Vector3(24, 24, 24);
-const camTarget = new THREE.Vector3(0, 0, 8);
+const CAM = { dist: 4.6, height: 2.9, shoulder: 1.05, lookAhead: 4, lookHeight: 1.35 };
+let camYaw = Math.PI; // menghadap utara, sama dengan arah awal Raka
+let camDist = CAM.dist;
+let camShoulder = CAM.shoulder;
+const camTarget = new THREE.Vector3(0, 0, 10.2);
 const camFocusOverride = { active: false, pos: new THREE.Vector3(), zoom: 11.5 };
 let shakePower = 0;
 
-function updateCameraFrustum(frustum) {
-  const a = window.innerWidth / window.innerHeight;
-  camera.left = (-frustum * a) / 2;
-  camera.right = (frustum * a) / 2;
-  camera.top = frustum / 2;
-  camera.bottom = -frustum / 2;
-  camera.updateProjectionMatrix();
-}
-
 window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
-  updateCameraFrustum(currentFrustum);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
 });
 
 const raycaster = new THREE.Raycaster();
 const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-const mouseNDC = new THREE.Vector2(0, 0);
-const mouseWorld = new THREE.Vector3(0, 0, 0);
+const mouseWorld = new THREE.Vector3(0, 0, 0); // titik bidik serangan

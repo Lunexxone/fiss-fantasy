@@ -237,12 +237,21 @@ window.addEventListener('keyup', (e) => {
   keys.delete(e.key.toLowerCase());
 });
 
-canvas.addEventListener('mousemove', (e) => {
-  mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-  mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
-  raycaster.setFromCamera(mouseNDC, camera);
-  raycaster.ray.intersectPlane(groundPlane, mouseWorld);
+// Geser mouse (tahan) atau jari di layar untuk memutar kamera
+let lookId = null, lookX = 0;
+canvas.addEventListener('pointerdown', (e) => {
+  if (lookId !== null) return;
+  lookId = e.pointerId;
+  lookX = e.clientX;
+  canvas.setPointerCapture(e.pointerId);
 });
+canvas.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== lookId) return;
+  if (gameState === 'playing' && !Dialogue.active && !modalOpen()) camYaw -= (e.clientX - lookX) * 0.006;
+  lookX = e.clientX;
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t =>
+  canvas.addEventListener(t, (e) => { if (e.pointerId === lookId) lookId = null; }));
 
 canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
@@ -357,13 +366,14 @@ function getMoveInputVector() {
   let ix = 0, iz = 0;
   if (keys.has('w') || keys.has('arrowup')) iz -= 1;
   if (keys.has('s') || keys.has('arrowdown')) iz += 1;
-  if (keys.has('a') || keys.has('arrowleft')) ix -= 1;
-  if (keys.has('d') || keys.has('arrowright')) ix += 1;
+  if (keys.has('a')) ix -= 1;
+  if (keys.has('d')) ix += 1;
   ix += touchMove.x; iz += touchMove.z;
   if (Math.hypot(ix, iz) < 0.2) return { x: 0, z: 0, len: 0 };
-  // Align movement to isometric camera diagonal (+X,+Z is bottom-right)
-  const worldX = ix + iz;
-  const worldZ = iz - ix;
+  // Gerak relatif terhadap arah kamera
+  const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
+  const worldX = -fz * ix - fx * iz;
+  const worldZ = fx * ix - fz * iz;
   const len = Math.hypot(worldX, worldZ) || 1;
   return { x: worldX / len, z: worldZ / len, len: 1 };
 }

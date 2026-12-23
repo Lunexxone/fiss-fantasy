@@ -96,9 +96,6 @@ function animate(now) {
     return;
   }
 
-  let lookAheadX = 0;
-  let lookAheadZ = 0;
-
   // Gerakan & animasi halus pemain
   if (gameState === 'playing' && !Dialogue.active && !modalOpen()) {
     player.attackCd = Math.max(0, player.attackCd - dt);
@@ -113,6 +110,10 @@ function animate(now) {
       player.st = Math.min(player.maxSt, player.st + 34 * dt);
     }
 
+    // Putar kamera dengan panah kiri/kanan
+    if (keys.has('arrowleft')) camYaw += 2.4 * dt;
+    if (keys.has('arrowright')) camYaw -= 2.4 * dt;
+
     const mv = getMoveInputVector();
     if (player.dodgeTimer > 0) {
       player.dodgeTimer -= dt;
@@ -121,18 +122,14 @@ function animate(now) {
       player.x += player.dodgeDirX * 14.2 * speedMult * dt;
       player.z += player.dodgeDirZ * 14.2 * speedMult * dt;
       player.targetRotY = Math.atan2(player.dodgeDirX, player.dodgeDirZ);
-      lookAheadX = player.dodgeDirX * 1.4;
-      lookAheadZ = player.dodgeDirZ * 1.4;
       spawnVoxelBurst(player.x, 0.2, player.z, 0xe8e2d5, 1, 1.2, 0.14);
     } else if (mv.len > 0) {
       const spd = player.attackTimer > 0 ? 3.5 : 6.6;
       player.x += mv.x * spd * dt;
       player.z += mv.z * spd * dt;
-      player.targetRotY = Math.atan2(mv.x, mv.z);
+      player.targetRotY = camYaw; // tetap membelakangi kamera (strafe)
       player.animTime += dt * 11.5;
       player.animBlend += (1 - player.animBlend) * Math.min(1, dt * 14);
-      lookAheadX = mv.x * 1.15;
-      lookAheadZ = mv.z * 1.15;
     } else {
       player.animBlend += (0 - player.animBlend) * Math.min(1, dt * 11);
     }
@@ -316,29 +313,37 @@ function animate(now) {
     }
   });
 
-  // Kamera follow super halus + look-ahead + cutscene override + shake
-  const desiredTarget = camFocusOverride.active
-    ? camFocusOverride.pos
-    : new THREE.Vector3(player.x + lookAheadX, 0, player.z + lookAheadZ);
-  const camAlpha = 1 - Math.exp(-5.8 * dt);
-  camTarget.lerp(desiredTarget, camAlpha);
-  targetFrustum = camFocusOverride.active ? camFocusOverride.zoom : baseFrustum;
-  if (Math.abs(targetFrustum - currentFrustum) > 0.02) {
-    currentFrustum += (targetFrustum - currentFrustum) * (1 - Math.exp(-5.2 * dt));
-    updateCameraFrustum(currentFrustum);
-  }
+  // Kamera over-the-shoulder + cutscene override + shake
+  const cut = camFocusOverride.active;
+  const desiredTarget = cut ? camFocusOverride.pos : new THREE.Vector3(player.x, 0, player.z);
+  camTarget.lerp(desiredTarget, 1 - Math.exp(-(cut ? 5 : 14) * dt));
+  const k = 1 - Math.exp(-5.2 * dt);
+  camDist += ((cut ? camFocusOverride.zoom * 0.65 : CAM.dist) - camDist) * k;
+  camShoulder += ((cut ? 0 : CAM.shoulder) - camShoulder) * k;
 
   let sx = 0, sy = 0;
   if (shakePower > 0.01) {
-    sx = (Math.random() - 0.5) * shakePower;
-    sy = (Math.random() - 0.5) * shakePower;
+    sx = (Math.random() - 0.5) * shakePower * 0.4;
+    sy = (Math.random() - 0.5) * shakePower * 0.4;
     shakePower *= Math.pow(0.008, dt);
   } else {
     shakePower = 0;
   }
 
-  camera.position.set(camTarget.x + CAM_OFFSET.x + sx, camTarget.y + CAM_OFFSET.y + sy, camTarget.z + CAM_OFFSET.z);
-  camera.lookAt(camTarget.x, camTarget.y + 0.4, camTarget.z);
+  const fx = Math.sin(camYaw), fz = Math.cos(camYaw); // depan
+  const rx = -fz, rz = fx;                            // kanan
+  camera.position.set(
+    camTarget.x - fx * camDist + rx * (camShoulder + sx),
+    CAM.height + (camDist - CAM.dist) * 0.45 + sy,
+    camTarget.z - fz * camDist + rz * (camShoulder + sx)
+  );
+  const ahead = cut ? 0 : CAM.lookAhead;
+  camera.lookAt(
+    camTarget.x + fx * ahead + rx * camShoulder,
+    CAM.lookHeight,
+    camTarget.z + fz * ahead + rz * camShoulder
+  );
+  mouseWorld.set(player.x + fx * 3, 0, player.z + fz * 3); // serangan ke arah kamera
 
   renderer.render(scene, camera);
 
