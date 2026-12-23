@@ -799,3 +799,12 @@ canvas#game-canvas { touch-action: none; }
   #hud-right { transform: scale(0.72); transform-origin: top right; }
   #toast-wrap { top: 110px; }
 }
+
+/* Tombol layar penuh (hanya HP) */
+#btn-fullscreen {
+  display: none; position: fixed; z-index: 1000;
+  top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  width: 44px; height: 44px; border-radius: 10px; font-size: 24px; line-height: 1;
+  color: #fff; background: rgba(20, 24, 34, 0.6); border: 2px solid rgba(231, 212, 171, 0.6);
+}
+@media (pointer: coarse) { #btn-fullscreen { display: block; } }

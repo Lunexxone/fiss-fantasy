@@ -76,3 +76,29 @@ bindBtn('tb-potion', usePotion);
   }
   requestAnimationFrame(syncTouchUI);
 })();
+
+// Tombol layar penuh
+(function setupFullscreen() {
+  const btn = document.getElementById('btn-fullscreen');
+  const root = document.documentElement;
+  const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+  const leave = document.exitFullscreen || document.webkitExitFullscreen;
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+  btn.addEventListener('click', async () => {
+    if (!enter) { toast('Browser ini tidak mendukung layar penuh. Coba "Tambahkan ke Layar Utama".'); return; }
+    try {
+      if (isFull()) await leave.call(document);
+      else await enter.call(root);
+    } catch (_) {
+      toast('Layar penuh ditolak browser.');
+    }
+  });
+
+  const sync = () => {
+    btn.textContent = isFull() ? '✕' : '⛶';
+    btn.setAttribute('aria-label', isFull() ? 'Keluar layar penuh' : 'Layar penuh');
+  };
+  document.addEventListener('fullscreenchange', sync);
+  document.addEventListener('webkitfullscreenchange', sync);
+})();
