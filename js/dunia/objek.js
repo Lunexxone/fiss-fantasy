@@ -118,9 +118,12 @@ function buildWatchtowerVoxel(x, z) {
   // Dinding pagar sebagian (reruntuhan)
   g.add(makeVoxel(3.4, 0.7, 0.32, 0xffffff, 0, 3.4, -1.55, { tex: 'ruin', bump: true, edges: true }));
   g.add(makeVoxel(0.32, 0.7, 2.2, 0xffffff, -1.55, 3.4, -0.5, { tex: 'ruin', bump: true, edges: true }));
-  // Atap patah miring
-  const roof = makeVoxel(2.8, 0.28, 2.8, 0xa84336, -0.2, 4.9, -0.2, { tex: 'fabric', edges: true });
-  roof.rotation.z = -0.14;
+  // Tiang penyangga atap
+  [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]].forEach(([px, pz]) => {
+    g.add(makeVoxel(0.24, 1.7, 0.24, 0xffffff, px, 3.92, pz, { tex: 'bark', edges: true }));
+  });
+  // Atap
+  const roof = makeVoxel(3.3, 0.28, 3.3, 0xa84336, 0, 4.9, 0, { tex: 'fabric', edges: true });
   g.add(roof);
   // Lentera puncak
   g.add(makeVoxel(0.4, 0.48, 0.4, 0xffcf5c, 1.0, 3.32, 1.0, { emissive: 0xff9f1c, emissiveIntensity: 1.1, castShadow: false }));
@@ -146,4 +149,37 @@ function buildFlowerPatch(x, z, color = 0xffe066) {
     g.add(makeVoxel(0.2, 0.16, 0.2, i % 2 ? color : 0xffffff, ox, 0.28, oz, { castShadow: false }));
   });
   return g;
+}
+
+// Hutan pembatas memakai InstancedMesh supaya tetap ringan di HP
+function buildBorderForest() {
+  const spots = [];
+  for (const row of [33.7, 35.3]) {
+    for (let i = -row; i <= row; i += 2.1) {
+      spots.push([i, -row], [i, row], [-row, i], [row, i]);
+    }
+  }
+  const layers = [ // lebar, tinggi, posisi y, warna
+    [0.55, 1.8, 0.9, 0x6b4a32],
+    [2.3, 1.1, 2.1, 0x2f6b3a],
+    [1.7, 1.0, 3.0, 0x3a7d44],
+    [1.0, 0.9, 3.8, 0x458f4b]
+  ];
+  const meshes = layers.map(([w, h, , col]) => {
+    const m = new THREE.InstancedMesh(getBoxGeo(w, h, w), new THREE.MeshStandardMaterial({ color: col, flatShading: true, roughness: 0.85 }), spots.length);
+    m.receiveShadow = true;
+    scene.add(m);
+    return m;
+  });
+  const dummy = new THREE.Object3D();
+  spots.forEach(([x, z], i) => {
+    const s = 0.85 + Math.random() * 0.5;
+    const ox = (Math.random() - 0.5) * 0.6, oz = (Math.random() - 0.5) * 0.6;
+    layers.forEach(([, , y], k) => {
+      dummy.position.set(x + ox, y * s, z + oz);
+      dummy.scale.setScalar(s);
+      dummy.updateMatrix();
+      meshes[k].setMatrixAt(i, dummy.matrix);
+    });
+  });
 }

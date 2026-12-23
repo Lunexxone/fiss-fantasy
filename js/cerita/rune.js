@@ -2,9 +2,9 @@
 
 // Tiga Rune Lembah + Altar Bos. Alur: 3 Balok Inti -> cari 3 rune -> nyalakan altar -> bos.
 const RUNES = [
-  { id: 'embun', name: 'Embun Tua', area: 'Hutan Dalam', x: 22.5, z: -7.5, color: 0x7be0ad, guard: ['rusher', 19.8, -9.2] },
-  { id: 'gema', name: 'Gema Retak', area: 'Reruntuhan Barat', x: -24.5, z: -9.0, color: 0x58e6ff, guard: ['shooter', -22.2, -12.2] },
-  { id: 'bara', name: 'Bara Terakhir', area: 'Jurang Terluar', x: 22.8, z: -20.5, color: 0xff7b29, guard: ['shooter', 19.6, -18.2] }
+  { id: 'embun', name: 'Embun Tua', color: 0x7be0ad, guard: 'rusher' },
+  { id: 'gema', name: 'Gema Retak', color: 0x58e6ff, guard: 'shooter' },
+  { id: 'bara', name: 'Bara Terakhir', color: 0xff7b29, guard: 'shooter' }
 ];
 const ALTAR_POS = { x: 0, z: -13.5 };
 const runeObjs = [];
@@ -21,13 +21,19 @@ function makeRuneMesh(color) {
 
 function spawnRunes() {
   if (runeObjs.length) return;
+  const placed = [];
   RUNES.forEach(r => {
+    // Posisi diacak setiap kali rune dimunculkan
+    const spot = randomSpot({ taken: [...placed, ALTAR_POS], gap: 14, campGap: 16 });
+    placed.push(spot);
+    r.x = spot.x; r.z = spot.z;
     if (Story.runes.includes(r.id)) return;
     const mesh = makeRuneMesh(r.color);
     mesh.position.set(r.x, 1.1, r.z);
     scene.add(mesh);
     runeObjs.push({ ...r, mesh, taken: false });
-    spawnEnemy(r.guard[0], r.guard[1], r.guard[2]); // penjaga rune
+    // Penjaga rune
+    spawnGroup(r.guard, 2, { minX: Math.max(-29, r.x - 5), maxX: Math.min(29, r.x + 5), minZ: Math.max(-29, r.z - 5), maxZ: Math.min(29, r.z + 5) });
   });
 }
 
@@ -37,7 +43,7 @@ function startRuneQuest() {
   spawnRunes();
   SFX.chime();
   toast('Tiga Rune Lembah mulai bersinar di kejauhan!');
-  Story.addClue('Tiga Rune Lembah: Embun Tua (Hutan Dalam), Gema Retak (Reruntuhan), Bara Terakhir (Jurang terluar).');
+  Story.addClue('Tiga Rune Lembah (Embun Tua, Gema Retak, Bara Terakhir) tersebar acak. Lihat peta.');
   saveGame(true);
 }
 

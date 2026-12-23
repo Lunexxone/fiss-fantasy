@@ -34,13 +34,13 @@ function buildHeroVoxel() {
 
   // Arms
   const armL = new THREE.Group();
-  armL.position.set(-0.46, 0.16, 0);
+  armL.position.set(0.46, 0.16, 0);
   armL.add(makeVoxel(0.24, 0.48, 0.24, 0x2b7a78, 0, -0.12, 0, { tex: 'fabric', edges: true }));
   armL.add(makeVoxel(0.22, 0.18, 0.22, 0xf0c49a, 0, -0.36, 0));
   body.add(armL);
 
   const armR = new THREE.Group();
-  armR.position.set(0.46, 0.16, 0);
+  armR.position.set(-0.46, 0.16, 0); // karakter menghadap +Z, jadi kanan = -X
   armR.add(makeVoxel(0.24, 0.48, 0.24, 0x2b7a78, 0, -0.12, 0, { tex: 'fabric', edges: true }));
   armR.add(makeVoxel(0.22, 0.18, 0.22, 0xf0c49a, 0, -0.36, 0));
 

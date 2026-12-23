@@ -15,7 +15,7 @@ function spawnEnemy(type, x, z) {
     ? { hp: 52, speed: 4.5, dmg: 12, radius: 0.65, range: 2.3 }
     : type === 'shooter'
     ? { hp: 72, speed: 2.4, dmg: 14, radius: 0.7, range: 9.5 }
-    : { hp: 420, speed: 2.6, dmg: 22, radius: 1.45, range: 4.5 };
+    : { hp: 620, speed: 2.6, dmg: 22, radius: 1.45, range: 4.5 };
 
   const e = {
     type, x, z, vx: 0, vz: 0, rotY: 0,
@@ -30,17 +30,39 @@ function spawnEnemy(type, x, z) {
   return e;
 }
 
+// Posisi acak yang tidak menabrak objek, air, kamp, atau NPC
+function randomSpot({ minX = -29, maxX = 29, minZ = -29, maxZ = 29, taken = [], gap = 3, campGap = 11 } = {}) {
+  let x = 0, z = 0;
+  for (let i = 0; i < 200; i++) {
+    x = minX + Math.random() * (maxX - minX);
+    z = minZ + Math.random() * (maxZ - minZ);
+    const blocked = colliders.some(c => x > c.minX - 1 && x < c.maxX + 1 && z > c.minZ - 1 && z < c.maxZ + 1)
+      || (x > 10.5 && x < 26.5 && z > 12.5 && z < 24.5) // danau
+      || Math.hypot(x, z - 8) < campGap
+      || Math.hypot(x - player.x, z - player.z) < 10
+      || npcs.some(n => Math.hypot(x - n.x, z - n.z) < 5)
+      || taken.some(p => Math.hypot(x - p.x, z - p.z) < gap);
+    if (!blocked) break;
+  }
+  return { x, z };
+}
+
+function spawnGroup(type, count, area) {
+  for (let i = 0; i < count; i++) {
+    const p = randomSpot({ ...area, taken: enemies });
+    spawnEnemy(type, p.x, p.z);
+  }
+}
+
+const RUSHER_GOAL = 6;
+
 function spawnChapter1Enemies() {
   if (enemies.some(e => e.type === 'rusher')) return;
-  spawnEnemy('rusher', 8.5, 4.0);
-  spawnEnemy('rusher', 12.2, 6.2);
-  spawnEnemy('rusher', 11.0, -0.5);
+  spawnGroup('rusher', 8, { minX: 7, maxX: 28, minZ: -14, maxZ: 11 });
 }
 
 function spawnChapter2Enemies() {
   if (enemies.some(e => e.type === 'shooter')) return;
-  spawnEnemy('shooter', -13.5, 4.5);
-  spawnEnemy('shooter', -6.8, -6.5);
-  spawnEnemy('shooter', 9.2, -6.2);
-  spawnEnemy('rusher', -5.5, -1.5);
+  spawnGroup('shooter', 7);
+  spawnGroup('rusher', 5);
 }

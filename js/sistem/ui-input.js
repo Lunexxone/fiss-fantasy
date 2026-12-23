@@ -369,11 +369,11 @@ function getMoveInputVector() {
   if (keys.has('a')) ix -= 1;
   if (keys.has('d')) ix += 1;
   ix += touchMove.x; iz += touchMove.z;
-  if (Math.hypot(ix, iz) < 0.2) return { x: 0, z: 0, len: 0 };
+  if (Math.hypot(ix, iz) < 0.2) return { x: 0, z: 0, len: 0, mag: 0 };
   // Gerak relatif terhadap arah kamera
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
   const worldX = -fz * ix - fx * iz;
   const worldZ = fx * ix - fz * iz;
   const len = Math.hypot(worldX, worldZ) || 1;
-  return { x: worldX / len, z: worldZ / len, len: 1 };
+  return { x: worldX / len, z: worldZ / len, len: 1, mag: Math.min(1, Math.hypot(ix, iz)) };
 }

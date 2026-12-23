@@ -123,15 +123,24 @@ function animate(now) {
       player.z += player.dodgeDirZ * 14.2 * speedMult * dt;
       player.targetRotY = Math.atan2(player.dodgeDirX, player.dodgeDirZ);
       spawnVoxelBurst(player.x, 0.2, player.z, 0xe8e2d5, 1, 1.2, 0.14);
-    } else if (mv.len > 0) {
-      const spd = player.attackTimer > 0 ? 3.5 : 6.6;
-      player.x += mv.x * spd * dt;
-      player.z += mv.z * spd * dt;
-      player.targetRotY = camYaw; // tetap membelakangi kamera (strafe)
-      player.animTime += dt * 11.5;
-      player.animBlend += (1 - player.animBlend) * Math.min(1, dt * 14);
     } else {
-      player.animBlend += (0 - player.animBlend) * Math.min(1, dt * 11);
+      // Akselerasi & pengereman halus
+      const accel = Math.min(1, dt * (mv.len > 0 ? 12 : 16));
+      player.moveX += (mv.x * mv.mag - player.moveX) * accel;
+      player.moveZ += (mv.z * mv.mag - player.moveZ) * accel;
+      const pace = Math.min(1, Math.hypot(player.moveX, player.moveZ));
+      const spd = player.attackTimer > 0 ? 3.5 : 6.6;
+      player.x += player.moveX * spd * dt;
+      player.z += player.moveZ * spd * dt;
+      if (mv.len > 0) {
+        // Badan mengikuti arah jalan; saat mundur tetap membelakangi kamera
+        const moveAng = Math.atan2(mv.x, mv.z);
+        const diff = Math.atan2(Math.sin(moveAng - camYaw), Math.cos(moveAng - camYaw));
+        const back = Math.abs(diff) > 1.75;
+        player.targetRotY = back ? moveAng + Math.PI : moveAng;
+        player.animTime += dt * 11.5 * pace * (back ? -1 : 1);
+      }
+      player.animBlend += (pace - player.animBlend) * Math.min(1, dt * 14);
     }
 
     // Rotasi halus tanpa patah-patah
@@ -162,10 +171,11 @@ function animate(now) {
       player.attackTimer -= dt;
       const rawP = 1 - Math.max(0, player.attackTimer / 0.22);
       const p = easeOutCubic(rawP);
-      const dir = player.combo % 2 === 0 ? 1 : -1;
-      u.armR.rotation.y = dir * (-1.45 + p * 2.9);
-      u.armR.rotation.x = -0.4 + Math.sin(rawP * Math.PI) * 0.2;
-      u.body.rotation.y = dir * (-0.28 + p * 0.56);
+      // Tangan kanan: tebas dari kanan ke kiri; pukulan berat dari atas
+      const heavy = player.combo === 2;
+      u.armR.rotation.y = heavy ? 0 : -1.3 + p * 2.3;
+      u.armR.rotation.x = heavy ? -2.2 + p * 2.1 : -0.4 + Math.sin(rawP * Math.PI) * 0.2;
+      u.body.rotation.y = heavy ? 0 : -0.25 + p * 0.5;
     } else {
       u.armR.rotation.y *= Math.pow(0.001, dt);
       u.armR.rotation.x = -swing * 0.4 + breath * 0.04;
@@ -337,6 +347,12 @@ function animate(now) {
     CAM.height + (camDist - CAM.dist) * 0.45 + sy,
     camTarget.z - fz * camDist + rz * (camShoulder + sx)
   );
+  // Kamera tidak boleh masuk ke dalam hutan pembatas
+  const limit = WORLD_HALF - 1.4;
+  const cx = camera.position.x, cz = camera.position.z;
+  camera.position.x = Math.max(-limit, Math.min(limit, cx));
+  camera.position.z = Math.max(-limit, Math.min(limit, cz));
+  camera.position.y += Math.hypot(cx - camera.position.x, cz - camera.position.z) * 0.45;
   const ahead = cut ? 0 : CAM.lookAhead;
   camera.lookAt(
     camTarget.x + fx * ahead + rx * camShoulder,

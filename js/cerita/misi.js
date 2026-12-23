@@ -25,7 +25,7 @@ const Story = {
       desc.textContent = 'Temui Tetua Bima di dekat api unggun kamp [E].';
     } else if (this.questId === 'kill_rushers') {
       title.textContent = 'Bersihkan Hutan Timur';
-      desc.textContent = `Kalahkan Perayap Cepat di Timur (${this.rushersKilled}/3).`;
+      desc.textContent = `Kalahkan Perayap Cepat di Timur (${this.rushersKilled}/${RUSHER_GOAL}).`;
     } else if (this.questId === 'talk_kira') {
       title.textContent = 'Jejak Peneliti';
       desc.textContent = 'Temui Kira di Reruntuhan Barat untuk petunjuk anomali [E].';
@@ -34,7 +34,7 @@ const Story = {
       desc.textContent = `Kalahkan Pelontar Bara / ambil Balok Inti (${this.coresCollected}/3).`;
     } else if (this.questId === 'collect_runes') {
       title.textContent = 'Tiga Rune Lembah';
-      desc.textContent = `Temukan rune (${this.runes.length}/3). Penjaganya tangguh; rune pertama di Reruntuhan Barat.`;
+      desc.textContent = `Temukan rune (${this.runes.length}/3). Posisinya acak, lihat peta.`;
     } else if (this.questId === 'activate_altar') {
       title.textContent = 'Nyalakan Altar Bos';
       desc.textContent = 'Bawa semua rune ke Altar Utara dan nyalakan segelnya [E].';
@@ -70,7 +70,7 @@ function interactNPC(npc) {
         { speaker: 'TETUA BIMA', text: 'Syukurlah kau sadar, Raka! Sejak kristal utara retak, balok-balok tanah ini bergetar dan makhluk merah bermunculan.' },
         {
           speaker: 'TETUA BIMA',
-          text: 'Hutan Timur dikuasai tiga Perayap Cepat. Apa rencanamu sekarang?',
+          text: 'Hutan Timur dikuasai kawanan Perayap Cepat. Apa rencanamu sekarang?',
           choices: [
             {
               label: 'Aku akan langsung membukanya!',
@@ -124,7 +124,7 @@ function interactNPC(npc) {
                   player.inv.ration += 1;
                   toast('+1 Ransum dari Kira');
                 }
-                Story.addClue('Golem Anomali memiliki 3 pola: Hantaman Lingkaran, Rentetan Kubus, dan Serbuan Lurus.');
+                Story.addClue('Golem Anomali memiliki 5 jurus: Hantaman Lingkaran, Rentetan Kubus, Serbuan Lurus, Hujan Batu, dan Panggil Perayap.');
               },
               reply: [{ speaker: 'KIRA', text: 'Perhatikan tile merah di tanah! Ia akan menyala merah sebelum menghantam, menembak menyebar, atau menyerbu lurus.' }]
             },

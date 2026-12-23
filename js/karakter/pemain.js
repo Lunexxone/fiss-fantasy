@@ -2,7 +2,7 @@
 
 // === 6. Entity & Combat AI ===
 const player = {
-  x: 0, z: 10.2, vx: 0, vz: 0,
+  x: 0, z: 10.2, vx: 0, vz: 0, moveX: 0, moveZ: 0,
   rotY: Math.PI,
   targetRotY: Math.PI,
   hp: 100, maxHp: 100,

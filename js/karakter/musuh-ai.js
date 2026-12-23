@@ -8,6 +8,12 @@ function updateEnemies(dt) {
     const nx = dx / dist;
     const nz = dz / dist;
 
+    // Musuh biasa diam sampai Raka mendekat atau ia diserang
+    if (e.type !== 'boss' && !e.aggro) {
+      if (dist > 12 && e.hp >= e.maxHp) continue;
+      e.aggro = true;
+    }
+
     // Apply friction to knockback
     e.vx *= Math.pow(0.08, dt);
     e.vz *= Math.pow(0.08, dt);
@@ -131,7 +137,7 @@ function updateEnemies(dt) {
         e.mesh.userData.armR.rotation.x += (-Math.sin(t * 1.8) * 0.28 - e.mesh.userData.armR.rotation.x) * Math.min(1, dt * 8);
         if (e.cd <= 0) {
           e.state = 'telegraph';
-          e.patternIdx = (e.patternIdx + 1) % 3;
+          e.patternIdx = (e.patternIdx + 1) % 5;
           e.chargeDirX = nx;
           e.chargeDirZ = nz;
           SFX.telegraph();
@@ -142,6 +148,17 @@ function updateEnemies(dt) {
             e.stateTimer = 0.72;
             spawnTelegraph(e.x + nx * 3.5, e.z + nz * 3.5, 4.2, 5.2, 0.72, 0xff7b29);
             telegraphs[telegraphs.length - 1].mesh.rotation.y = Math.atan2(nx, nz);
+          } else if (e.patternIdx === 3) {
+            // Jurus Hujan Batu: satu di posisi Raka, empat di sekitarnya
+            e.stateTimer = 1.0;
+            e.meteors = [{ x: player.x, z: player.z }];
+            for (let i = 0; i < 4; i++) e.meteors.push({ x: player.x + (Math.random() - 0.5) * 10, z: player.z + (Math.random() - 0.5) * 10 });
+            e.meteors.forEach(m => spawnTelegraph(m.x, m.z, 2.6, 2.6, 1.0, 0xb14bff));
+            toast('Golem memanggil Hujan Batu!');
+          } else if (e.patternIdx === 4) {
+            e.stateTimer = 0.9;
+            spawnTelegraph(e.x, e.z, 4, 4, 0.9, 0x58e6ff);
+            toast('Golem memanggil Perayap!');
           } else {
             e.stateTimer = 0.78;
             spawnTelegraph(e.x + nx * 5.0, e.z + nz * 5.0, 2.8, 10.5, 0.78, 0xff2e3b);
@@ -174,6 +191,25 @@ function updateEnemies(dt) {
             SFX.swing(2);
             e.state = 'chase';
             e.cd = 1.85;
+          } else if (e.patternIdx === 3) {
+            e.meteors.forEach(m => {
+              spawnVoxelBurst(m.x, 2.5, m.z, 0x8e95ad, 14, 5, 0.4);
+              if (Math.hypot(player.x - m.x, player.z - m.z) < 1.6) damagePlayer(18, m.x, m.z);
+            });
+            SFX.slam();
+            shakePower = Math.max(shakePower, 0.7);
+            e.state = 'chase';
+            e.cd = 1.8;
+          } else if (e.patternIdx === 4) {
+            // Maksimal 3 perayap panggilan sekaligus
+            const alive = enemies.filter(m => m.minion).length;
+            for (let i = 0; i < Math.min(2, 3 - alive); i++) {
+              const m = spawnEnemy('rusher', e.x + (i ? 2.8 : -2.8), e.z + 1.5);
+              m.minion = true;
+              m.aggro = true;
+            }
+            e.state = 'chase';
+            e.cd = 1.6;
           } else {
             e.state = 'lunge';
             e.stateTimer = 0.48;

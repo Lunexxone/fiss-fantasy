@@ -169,25 +169,27 @@ function buildWorld() {
 
   // Reruntuhan Barat (area Kira + perluasan Barat Laut)
   const ruins = [
-    [-13, -2, 1.25, 3.4, 1.25],
-    [-13, -6, 1.25, 2.8, 1.25],
+    [-13, -2, 1.25, 3.1, 1.25],
+    [-13, -6, 1.25, 3.1, 1.25],
     [-13, -4, 1.25, 0.85, 5.2], // arch lintel
     [-17.5, 1.5, 1.7, 2.0, 4.6],
     [-10, -8.5, 1.8, 2.3, 1.25],
     // Reruntuhan luar tambahan
-    [-24.5, -6.5, 1.6, 3.8, 1.6],
-    [-24.5, -11.5, 1.6, 3.0, 1.6],
+    [-24.5, -6.5, 1.6, 3.4, 1.6],
+    [-24.5, -11.5, 1.6, 3.4, 1.6],
     [-24.5, -9, 1.4, 0.85, 6.2], // arch luar
     [-21.5, 10.5, 3.8, 1.8, 1.4],
     [-27.5, 2.5, 1.8, 2.6, 4.0]
   ];
   ruins.forEach(([rx, rz, rw, rh, rd], idx) => {
     if (idx === 2) {
-      scene.add(makeVoxel(rw, rh, rd, 0xffffff, rx, 3.5, rz, { tex: 'ruin', bump: true, edges: true }));
+      scene.add(makeVoxel(rw, rh, rd, 0xffffff, rx, 3.525, rz, { tex: 'ruin', bump: true, edges: true }));
     } else if (idx === 7) {
-      scene.add(makeVoxel(rw, rh, rd, 0xffffff, rx, 3.7, rz, { tex: 'ruin', bump: true, edges: true }));
+      scene.add(makeVoxel(rw, rh, rd, 0xffffff, rx, 3.825, rz, { tex: 'ruin', bump: true, edges: true }));
     } else {
       scene.add(makeVoxel(rw, rh, rd, idx % 2 ? 0xeae4d8 : 0xffffff, rx, rh / 2, rz, { tex: idx % 2 ? 'mossy_stone' : 'ruin', bump: true, edges: true }));
+      // Batu tutup agar puncak tembok rapi (bukan untuk tiang gapura)
+      if ([3, 4, 8, 9].includes(idx)) scene.add(makeVoxel(rw + 0.2, 0.24, rd + 0.2, 0xffffff, rx, rh + 0.12, rz, { tex: 'mossy_stone', edges: true }));
       addBoxCollider(rx, rz, rw, rd);
     }
   });
@@ -196,17 +198,8 @@ function buildWorld() {
   scene.add(buildWatchtowerVoxel(-13.5, 20.5));
   addBoxCollider(-13.5, 20.5, 3.2, 3.2);
 
-  // Dinding tebing perimeter di ke-4 sisi pulau
-  for (let i = -32; i <= 32; i += 4) {
-    if (Math.abs(i) < 4) continue;
-    const h = 1.6 + (Math.abs(i * 7) % 22) / 10;
-    scene.add(makeVoxel(2.8, h, 2.0, 0xd8dde8, i, h / 2, -33.2, { tex: 'stone', bump: true, edges: true }));
-    scene.add(makeVoxel(2.8, h * 0.75, 1.8, 0xd0d6e3, i, h * 0.375, 33.2, { tex: 'stone', bump: true, edges: true }));
-    if (Math.abs(i) < 30) {
-      scene.add(makeVoxel(2.0, h * 0.85, 2.8, 0xd4dae6, -33.2, h * 0.425, i, { tex: 'stone', bump: true, edges: true }));
-      scene.add(makeVoxel(2.0, h * 0.9, 2.8, 0xcfd5e3, 33.2, h * 0.45, i, { tex: 'stone', bump: true, edges: true }));
-    }
-  }
+  // Pembatas: hutan lebat di keempat sisi pulau
+  buildBorderForest();
 
   // Api Unggun Kamp, Utara, dan Pos Selatan
   const cf1 = buildCampfireVoxel(0, 8);

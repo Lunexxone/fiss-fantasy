@@ -138,7 +138,7 @@ function killEnemy(e) {
     if (Story.questId === 'kill_rushers') {
       Story.rushersKilled++;
       Story.updateHUD();
-      if (Story.rushersKilled >= 3) {
+      if (Story.rushersKilled >= RUSHER_GOAL) {
         triggerChapter2();
       }
     }
@@ -148,6 +148,7 @@ function killEnemy(e) {
   } else if (e.type === 'boss') {
     document.getElementById('boss-bar-wrap').classList.remove('show');
     Story.bossDefeated = true;
+    enemies.filter(m => m.minion).forEach(killEnemy);
     Story.questId = 'victory';
     Story.updateHUD();
     setChapterLighting(1);
