@@ -16,3 +16,23 @@ Buka `index.html`. Tidak perlu build.
 - Semua file berbagi satu ruang global: jangan memakai nama yang sama dua kali.
 - Urutan `<script>` di `index.html` penting.
 - Satu tugas, satu branch, lalu Pull Request ke `main`.
+
+## Riwayat Update
+Setiap perubahan dicatat di sini, yang terbaru di paling atas.
+
+### 23 Desember 2026: Hutan, gerakan, musuh, dan mini boss
+- Blok pembatas di tepi peta diganti hutan.
+- Gapura, tembok reruntuhan, dan menara pengawas dirapikan.
+- Gerakan karakter diperhalus, joystick bisa jalan pelan, ada langkah mundur.
+- Pedang dipindah ke tangan kanan; arah tebasan konsisten, ada pukulan berat dari atas.
+- Posisi musuh dan rune diacak. Rune diacak ulang setiap save dimuat.
+- Musuh diperbanyak. Babak 1: kalahkan 6 dari 8 Perayap. Musuh biasa mengejar kalau didekati atau diserang.
+- Mini boss: HP 420 → 620, skill baru Hujan Batu dan Panggil Perayap.
+
+### 23 Desember 2026: Tombol layar penuh
+- Tombol ⛶ untuk layar penuh di perangkat layar sentuh. Safari iPhone umumnya tidak mendukung; pakai "Tambahkan ke Layar Utama".
+
+### 23 Desember 2026: Kamera over-the-shoulder
+- Kamera berada di belakang bahu kanan Raka.
+- Putar kamera dengan geser mouse/jari atau tombol ← →.
+- W/A/S/D mengikuti arah kamera; serangan ke arah kamera.
