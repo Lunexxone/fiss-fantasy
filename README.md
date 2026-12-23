@@ -20,6 +20,9 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 23 Desember 2026: Perbaikan tampilan lobby
+- `style.css` diberi nomor versi (`?v=`) supaya browser tidak memakai file lama dari cache. Ganti nomornya setiap CSS diubah.
+
 ### 23 Desember 2026: Lobby tanpa gambar
 - Gambar lobby dihapus; latar kembali ke pemandangan 3D yang berputar.
 - Judul dan menu lobby (Mulai, Lanjutkan, Jurnal Cerita, Pengaturan) tetap dipakai.
