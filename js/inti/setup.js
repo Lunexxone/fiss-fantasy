@@ -23,6 +23,7 @@ const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerH
 const CAM = { dist: 4.6, height: 2.9, shoulder: 1.05, lookAhead: 4, lookHeight: 1.35 };
 let camYaw = Math.PI; // menghadap utara, sama dengan arah awal Raka
 let camDist = CAM.dist;
+let camPitch = 0; // tinggi kamera tambahan dari gerakan mouse naik/turun
 let camShoulder = CAM.shoulder;
 const camTarget = new THREE.Vector3(0, 0, 10.2);
 const camFocusOverride = { active: false, pos: new THREE.Vector3(), zoom: 11.5 };

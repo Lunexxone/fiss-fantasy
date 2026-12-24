@@ -244,17 +244,41 @@ window.addEventListener('keyup', (e) => {
 });
 
 // Geser mouse (tahan) atau jari di layar untuk memutar kamera
-let lookId = null, lookX = 0;
+let lookId = null, lookX = 0, lookY = 0;
+let jenisPointer = 'mouse';
+const mouseTerkunci = () => document.pointerLockElement === canvas;
+const kameraBolehDiputar = () => gameState === 'playing' && (!Dialogue.active || LF_Dunia_kameraBebas()) && !modalOpen();
+
+function putarKamera(dx, dy) {
+  if (!kameraBolehDiputar()) return;
+  camYaw -= dx * 0.004;
+  camPitch = Math.max(-1.6, Math.min(3.2, camPitch + dy * 0.012)); // mouse turun = lihat dari atas
+  LF_Dunia_state.yawTujuan = null;
+}
+
+// Mode mouse: kursor dikunci, kamera ikut gerakan mouse tanpa perlu ditahan
+document.addEventListener('mousemove', (e) => {
+  if (mouseTerkunci()) putarKamera(e.movementX, e.movementY);
+});
+
+// Kursor dilepas saat dialog / menu muncul supaya tombolnya bisa diklik
+function LF_Mouse_frame() {
+  if (mouseTerkunci() && (gameState !== 'playing' || Dialogue.active || modalOpen())) document.exitPointerLock();
+}
+
 canvas.addEventListener('pointerdown', (e) => {
-  if (lookId !== null) return;
+  jenisPointer = e.pointerType;
+  if (lookId !== null || mouseTerkunci()) return;
   lookId = e.pointerId;
   lookX = e.clientX;
+  lookY = e.clientY;
   canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove', (e) => {
-  if (e.pointerId !== lookId) return;
-  if (gameState === 'playing' && (!Dialogue.active || LF_Dunia_kameraBebas()) && !modalOpen()) camYaw -= (e.clientX - lookX) * 0.006;
+  if (e.pointerId !== lookId || mouseTerkunci()) return;
+  putarKamera((e.clientX - lookX) * 1.5, e.clientY - lookY);
   lookX = e.clientX;
+  lookY = e.clientY;
 });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t =>
   canvas.addEventListener(t, (e) => { if (e.pointerId === lookId) lookId = null; }));
@@ -262,9 +286,14 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
   SFX.unlock();
-  if (gameState === 'playing' && !Dialogue.active && !modalOpen() && !LF_Karakter_terkunci()) {
-    performPlayerAttack();
+  if (gameState !== 'playing' || Dialogue.active || modalOpen()) return;
+  // Klik pertama hanya mengunci mouse; klik berikutnya menebas
+  if (jenisPointer === 'mouse' && !mouseTerkunci() && canvas.requestPointerLock) {
+    const janji = canvas.requestPointerLock();
+    if (janji) janji.catch(() => {}); // ditolak browser: geser sambil ditahan tetap bisa
+    return;
   }
+  if (!LF_Karakter_terkunci()) performPlayerAttack();
 });
 
 // Buttons

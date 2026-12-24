@@ -20,6 +20,11 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 24 Desember 2026: Kamera dengan mouse
+- Klik layar game untuk mengunci mouse, lalu gerakkan mouse untuk memutar kamera (kiri/kanan dan naik/turun). Klik berikutnya menebas, Esc melepas mouse.
+- Mouse otomatis dilepas saat dialog atau menu terbuka.
+- Geser sambil ditahan (mouse/jari) tetap bisa, sekarang juga naik/turun.
+
 ### 24 Desember 2026: Optimasi agar lebih ringan
 - Balok dunia yang diam digabung (`js/sistem/optimasi.js`) sehingga perintah gambar berkurang sekitar separuh.
 - Tiga lampu api unggun diganti satu lampu yang mengikuti api terdekat.

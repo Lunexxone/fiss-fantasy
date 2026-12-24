@@ -80,6 +80,7 @@ function animate(now) {
   if (emberTimer > 0.18) emberTimer = 0;
 
   LF_Optimasi_frame(now);
+  LF_Mouse_frame();
 
   // Hit-stop freeze frames
   if (hitStop > 0) {
@@ -350,7 +351,7 @@ function animate(now) {
   const rx = -fz, rz = fx;                            // kanan
   camera.position.set(
     camTarget.x - fx * camDist + rx * (camShoulder + sx),
-    CAM.height + (camDist - CAM.dist) * 0.45 + sy,
+    CAM.height + (camDist - CAM.dist) * 0.45 + (cut ? 0 : camPitch) + sy,
     camTarget.z - fz * camDist + rz * (camShoulder + sx)
   );
   // Kamera tidak boleh masuk ke dalam hutan pembatas
