@@ -4,12 +4,9 @@
 // Kirim: lf:region_transition_start {fromRegionId, toRegionId, label}, lf:region_loaded {regionId},
 //        lf:region_entered {regionId}, lf:region_transition_end {regionId}
 
-const LF_Dunia_LORE = {
-  region_1_hutan: 'Bara kamp masih menunggumu pulang.',
-  region_2_reruntuhan: 'Batu-batu tua menyimpan gema nama yang terlupa.',
-  region_3_altar_bos: 'Sesuatu yang lama tidur bernapas di bawah altar.',
-  region_4_selatan: 'Angin asin membawa kabar dari tepi dunia.'
-};
+const LF_Dunia_LORE = Object.fromEntries(
+  Object.entries(LF_Dunia_LORE_7).map(([id, data]) => [id, data.lore])
+);
 let LF_Dunia_dimuat = null;   // id wilayah yang objeknya sedang ada di scene
 let LF_Dunia_objek = [];      // objek scene milik wilayah itu
 const LF_Dunia_simpanan = {}; // progres per wilayah selama sesi ini
@@ -79,9 +76,9 @@ function LF_Dunia_muat(id) {
   try {
     if (window.LF_Dunia_ujiGagal === id) throw new Error('Simulasi gagal muat');
     if (w.area) LF_Dunia_bangunPulau(w);
-    else buildWorld();
+    else { buildWorld(); LF_Dunia_hiasHutanBara(); }
     LF_Optimasi_dunia(baru());
-    if (id === LF_Dunia_ALTAR.regionId) LF_Dunia_bangunAura();
+    if (LF_Dunia_altarDi(id)) LF_Dunia_bangunAura(id);
     LF_Dunia_bangunGerbang(id);
   } catch (err) {
     LF_Dunia_buang(baru());

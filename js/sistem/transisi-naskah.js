@@ -1,30 +1,19 @@
 'use strict';
 
-// === Naskah layar transisi & catatan jurnal. Hanya membaca Story/LF_Dunia_*, lewat event 'lf:*' ===
-const LF_Transisi_NASKAH = {
-  region_1_hutan: {
-    judul: 'Hutan Bara', lore: 'Di antara daun, sesuatu mengingat namamu.',
-    first_enter: 'Api unggun masih menyala. Di balik kabut, gerbang tersegel menunggu seseorang yang berani.',
-    kembali: 'Hangatnya bara menyambutmu pulang.',
-    respawn: 'Kamu terbangun di sisi api unggun. Perjalananmu belum selesai.'
-  },
-  region_2_reruntuhan: {
-    judul: 'Reruntuhan Rune', lore: 'Batu-batu tua menyimpan gema nama yang terlupa.',
-    first_enter: 'Gerbang batu akhirnya terbuka. Reruntuhan tua menunggu di seberang.',
-    kembali: 'Batu-batu tua masih berdiri. Tetaplah waspada.',
-    respawn: 'Reruntuhan melepasmu dari gelap. Tarik napas, lalu melangkah lagi.',
-    gate_locked: 'Segelnya belum bergerak. Tenangkan hutan lebih dulu.'
-  },
-  region_3_altar_bos: {
-    judul: 'Altar Bos', lore: 'Sesuatu yang lama tidur bernapas di bawah altar.',
-    first_enter: 'Langit retak di atas altar. Melangkahlah dengan hati-hati.',
-    kembali: 'Altar masih mengingat jejakmu.',
-    respawn: 'Bara di dadamu belum padam. Bangkit dan hadapi altar lagi.',
-    gate_locked: 'Gerbang ini menunggu tiga rune. Kumpulkan semuanya lebih dulu.',
-    rune_incomplete: 'Altar belum menjawab. Masih ada rune yang hilang.',
-    summon_ready: 'Tiga rune berdenyut serempak. Panggil penjaga altar saat kamu siap.'
-  }
-};
+// === Naskah layar transisi & catatan jurnal untuk 7 wilayah. ===
+// Mengambil baris lore & sapaan langsung dari LF_Dunia_LORE_7 (js/dunia/wilayah-data.js).
+const LF_Transisi_NASKAH = Object.fromEntries(
+  Object.entries(LF_Dunia_LORE_7).map(([id, d]) => [id, {
+    judul: d.judul,
+    lore: d.lore,
+    first_enter: d.sapaan,
+    kembali: d.kembali,
+    respawn: d.respawn,
+    gate_locked: d.gate_locked,
+    rune_incomplete: d.rune_incomplete,
+    summon_ready: d.summon_ready
+  }])
+);
 const LF_Transisi_LOAD_ERROR = 'Jalan tertutup kabut. Bara masih menyala, mari coba sekali lagi.';
 const LF_Transisi_KUNCI = 'lf_transisi_dikunjungi';
 const LF_Transisi_dikunjungi = new Set();
@@ -39,9 +28,12 @@ function LF_Transisi_tandai(id) {
 }
 
 function LF_Transisi_kondisi(id) {
+  const a = typeof LF_Dunia_altarDi === 'function' ? LF_Dunia_altarDi(id) : null;
   if (id === LF_Dunia_ALTAR.regionId) {
     if (Story.runes.length < 3 && Story.chapter < 3) return 'rune_incomplete';
     if (LF_Dunia_siapSummon.has(LF_Dunia_ALTAR.id) && !LF_Dunia_kalah.has(LF_Dunia_ALTAR.boss.id)) return 'summon_ready';
+  } else if (a && LF_Dunia_siapSummon.has(a.id) && !LF_Dunia_kalah.has(a.boss.id)) {
+    return 'kembali';
   }
   return LF_Transisi_dikunjungi.has(id) ? 'kembali' : 'first_enter';
 }
@@ -61,16 +53,15 @@ function LF_Transisi_kartu(id, kondisi) {
 }
 LF_Transisi_el('lf-jurnal-tutup').onclick = (e) => { e.currentTarget.blur(); LF_Transisi_el('lf-jurnal-kartu').hidden = true; };
 
-// Dikirim tepat setelah layar transisi dipasang, jadi teksnya bisa diganti di sini
 window.addEventListener('lf:region_transition_start', (e) => {
   const id = e.detail.toRegionId, n = LF_Transisi_NASKAH[id];
   LF_Transisi_el('lf-jurnal-kartu').hidden = true;
-  if (!n) return; // wilayah tanpa naskah memakai teks bawaan
+  if (!n) return;
   LF_Transisi_el('lf-transisi-nama').textContent = n.judul;
   LF_Transisi_el('lf-transisi-babak').textContent = `Babak ${Story.chapter}`;
   LF_Transisi_el('lf-transisi-lore').textContent = n.lore;
   LF_Transisi_el('lf-transisi-catatan').textContent = n[LF_Transisi_kondisi(id)] || '';
-  LF_Transisi_state.min = 4000; // cukup untuk dibaca; bisa dilewati
+  LF_Transisi_state.min = 4000;
 });
 window.addEventListener('lf:region_transition_end', (e) => LF_Transisi_tandai(e.detail.regionId));
 
@@ -78,7 +69,6 @@ window.addEventListener('lf:gate_interact_attempt', (e) => {
   if (!e.detail.unlocked) LF_Transisi_kartu(e.detail.toRegionId, 'gate_locked');
 });
 
-// Respawn: catat status mati sebelum handler tombol memulihkan HP
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#btn-respawn') || player.hp > 0) return;
   setTimeout(() => LF_Transisi_kartu(LF_Dunia_wilayahKini, 'respawn'), 0);
