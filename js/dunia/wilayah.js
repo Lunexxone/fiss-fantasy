@@ -14,14 +14,14 @@ const LF_Dunia_WILAYAH = [
   { id: 'region_2_reruntuhan', nama: 'Reruntuhan Jauh',
     pusat: [-62, 4], spawn: { x: -48, z: 4 }, lantai: 'ruin', hiasan: 'ruin',
     masuk: [[1, 0], [0, -1]], // sisi yang ada gerbangnya (tanpa pilar)
-    suasana: { bg: 0xc9a77c, fog: 0xbf9a70, hemiSky: 0xffe0b0, hemiGnd: 0x5a4632, hemiInt: 0.55,
-      sunCol: 0xffc27a, sunInt: 0.9, sunPos: [-30, 26, 18], rimCol: 0x8a7a66, rimInt: 0.3, altarInt: 0 },
+    suasana: { bg: 0x262d38, fog: 0x2b3340, hemiSky: 0x8fa8c2, hemiGnd: 0x3b4a33, hemiInt: 0.7,
+      sunCol: 0xffe4b8, sunInt: 1.05, sunPos: [-28, 30, 22], rimCol: 0xc26eff, rimInt: 0.45, altarInt: 0 },
     musuh: [['rusher', 4], ['shooter', 2]] },
   { id: 'region_3_altar_bos', nama: 'Altar Bos Kuno',
-    pusat: [-62, -62], spawn: { x: -62, z: -48 }, lantai: 'mossy_stone', hiasan: 'stone',
+    pusat: [-62, -62], spawn: { x: -62, z: -48 }, lantai: 'dark_stone', hiasan: 'corrupted_stone',
     masuk: [[0, 1]],
-    suasana: { bg: 0x241538, fog: 0x2b1a42, hemiSky: 0x8a62c8, hemiGnd: 0x1c1228, hemiInt: 0.55,
-      sunCol: 0xc79bff, sunInt: 0.7, sunPos: [18, 34, -16], rimCol: 0xff5ac8, rimInt: 0.45, altarInt: 0 },
+    suasana: { bg: 0x1a1226, fog: 0x211630, hemiSky: 0x7b52b8, hemiGnd: 0x181022, hemiInt: 0.65,
+      sunCol: 0xc79bff, sunInt: 0.85, sunPos: [20, 34, -18], rimCol: 0xff4fa3, rimInt: 0.6, altarInt: 0 },
     musuh: [['shooter', 2]] },
   { id: 'region_4_selatan', nama: 'Pulau Selatan',
     pusat: [0, 62], spawn: { x: 0, z: 47 }, lantai: 'sand', hiasan: 'mossy_stone',
@@ -106,32 +106,207 @@ function LF_Dunia_jagaBatas(ent, radius) {
   [ent.x, ent.z] = dekat;
 }
 
+// --- Pulau Reruntuhan Rune (referensi RERUNTUKAN_RUN.jpeg) ---
+function LF_Dunia_bangunReruntuhan(w) {
+  const [x, z] = w.pusat;
+  // Lapisan pulau melayang: rumput lumut, tebing tanah, batu bawah
+  scene.add(makeVoxel(36, 0.9, 36, 0xffffff, x, -0.45, z, { tex: 'grass', texRepeat: [9, 9], castShadow: false }));
+  scene.add(makeVoxel(36.6, 3.2, 36.6, 0xffffff, x, -2.5, z, { tex: 'dirt', texRepeat: [9, 1], castShadow: false }));
+  scene.add(makeVoxel(31, 4.4, 31, 0xffffff, x, -6.3, z, { tex: 'stone', texRepeat: [6, 1], castShadow: false }));
+
+  // Pelataran batu reruntuhan & jalan setapak ke gerbang timur/utara
+  scene.add(makeVoxel(18, 0.1, 18, 0xffffff, x, 0.04, z, { tex: 'ruin', texRepeat: [6, 6], castShadow: false, edges: true }));
+  scene.add(makeVoxel(10, 0.08, 5, 0xffffff, x + 13, 0.03, z, { tex: 'path', texRepeat: [3, 2], castShadow: false }));
+  scene.add(makeVoxel(5, 0.08, 10, 0xffffff, x, 0.03, z - 12, { tex: 'path', texRepeat: [2, 3], castShadow: false }));
+
+  // Pelataran Rune Tengah 3x3 menyala (sian & ungu) seperti referensi
+  for (let gx = -1; gx <= 1; gx++) {
+    for (let gz = -1; gz <= 1; gz++) {
+      const isPurple = (gx + gz) % 2 !== 0;
+      const tileTex = isPurple ? 'rune_tile_purple' : 'rune_tile';
+      const glow = isPurple ? 0xb44cff : 0x58e6ff;
+      scene.add(makeVoxel(2.2, 0.12, 2.2, 0xffffff, x + gx * 2.35, 0.1, z + gz * 2.35,
+        { tex: tileTex, emissive: glow, emissiveIntensity: 0.42, castShadow: false, edges: true }));
+    }
+  }
+  // 2 Pilar Rune mengapit pusat
+  [[-4.2, -2.2, 0x58e6ff], [4.2, -2.2, 0xb44cff]].forEach(([dx, dz, col]) => {
+    scene.add(makeVoxel(1.15, 3.6, 1.15, 0xffffff, x + dx, 1.8, z + dz, { tex: 'mossy_stone', bump: true, edges: true }));
+    scene.add(makeVoxel(1.22, 0.35, 1.22, col, x + dx, 2.3, z + dz, { emissive: col, emissiveIntensity: 1.35, castShadow: false }));
+    scene.add(makeVoxel(1.4, 0.32, 1.4, 0xffffff, x + dx, 3.76, z + dz, { tex: 'ruin', edges: true }));
+    addBoxCollider(x + dx, z + dz, 1.2, 1.2);
+  });
+  // Batu Rune Melayang di tengah pelataran (beranimasi)
+  [[0, 0, 1.9, 0x58e6ff], [-1.5, 0.8, 1.5, 0x68f2ff], [1.6, -0.7, 1.65, 0xc77dff]].forEach(([dx, dz, ry, col]) => {
+    const rs = buildFloatingRuneStone(x + dx, z + dz, ry, col);
+    scene.add(rs);
+    if (typeof worldAnimProps !== 'undefined') worldAnimProps.push(rs);
+  });
+
+  // 4 Menara pengawas bergerigi di sudut-sudut pulau
+  [[-13.5, -13.5, 0.92], [13.5, -13.5, 0.95], [-13.5, 13.5, 0.9], [13.5, 13.5, 0.86]].forEach(([dx, dz, s]) => {
+    scene.add(buildRuneTowerVoxel(x + dx, z + dz, s));
+    addBoxCollider(x + dx, z + dz, 3.4 * s, 3.4 * s);
+  });
+
+  // Gapura batu berlumut (utuh & pecah) di sisi barat & selatan
+  scene.add(buildStoneArchVoxel(x - 10.5, z + 1.5, Math.PI / 2, 4.8, 3.8, true));
+  scene.add(buildStoneArchVoxel(x - 9.5, z - 5.2, Math.PI / 2, 4.4, 3.5, false));
+  scene.add(buildStoneArchVoxel(x, z + 10.8, 0, 4.6, 3.6, false));
+  [[-10.5, 4.0], [-10.5, -1.0], [-9.5, -3.0], [-9.5, -7.4], [-2.3, 10.8], [2.3, 10.8]].forEach(([dx, dz]) => {
+    addBoxCollider(x + dx, z + dz, 1.3, 1.3);
+  });
+
+  // Gerbang Besar Utara menuju Altar Bos: diapit 2 Patung Penjaga & Retakan Dimensi merah muda!
+  scene.add(buildGuardianStatueVoxel(x - 4.2, z - 12.6, 0));
+  scene.add(buildGuardianStatueVoxel(x + 4.2, z - 12.6, 0));
+  addBoxCollider(x - 4.2, z - 12.6, 1.4, 1.4);
+  addBoxCollider(x + 4.2, z - 12.6, 1.4, 1.4);
+  // Blok batu ungu terkontaminasi & retakan dimensi di belakang gerbang utara
+  scene.add(makeVoxel(2.2, 1.4, 1.8, 0x5c367a, x - 6.8, 0.7, z - 15.8, { tex: 'corrupted_stone', edges: true }));
+  scene.add(makeVoxel(2.6, 1.8, 2.0, 0x4b2a66, x + 6.8, 0.9, z - 15.8, { tex: 'corrupted_stone', edges: true }));
+  const rift = buildDimensionalRiftVoxel(x + 6.8, z - 16.0, 4.4, 0.95, 0xff4fa3);
+  scene.add(rift);
+  if (typeof worldAnimProps !== 'undefined') worldAnimProps.push(rift);
+
+  // Tembok rendah reruntuhan, pakis, jamur hutan & batu berlumut
+  [[-6.8, 12.5, 3.2, 1.2, 1.1], [6.8, 12.5, 3.2, 1.1, 1.1], [-14.2, 6.2, 1.2, 1.4, 3.4]].forEach(([dx, dz, bw, bh, bd]) => {
+    scene.add(makeVoxel(bw, bh, bd, 0xffffff, x + dx, bh / 2, z + dz, { tex: 'ruin', bump: true, edges: true }));
+    addBoxCollider(x + dx, z + dz, bw, bd);
+  });
+  [[-8.2, 8.2], [8.5, 8.5], [-11.5, -9.8], [10.2, -9.2], [8.8, 5.2], [-7.5, -8.5]].forEach(([dx, dz]) => {
+    scene.add(buildFernCluster(x + dx, z + dz, 1.05));
+    scene.add(buildMushroomCluster(x + dx + 0.9, z + dz - 0.6, false));
+  });
+  [[10.8, 9.2], [-12.2, 9.6], [-8.8, -12.2], [9.5, -12.0]].forEach(([dx, dz]) => {
+    scene.add(buildBushVoxel(x + dx, z + dz, 1.0, 0x3f7537));
+  });
+
+  // Kunang-kunang emas & sian melayang di atas reruntuhan
+  for (let i = 0; i < 20; i++) {
+    const col = i % 3 === 0 ? 0x68f2ff : 0xffe484;
+    const f = makeVoxel(0.14, 0.14, 0.14, col, 0, 0, 0, { emissive: col, emissiveIntensity: 1.5, castShadow: false, receiveShadow: false });
+    const baseX = x + (Math.random() - 0.5) * 30;
+    const baseZ = z + (Math.random() - 0.5) * 30;
+    const baseY = 0.8 + Math.random() * 3.0;
+    f.position.set(baseX, baseY, baseZ);
+    scene.add(f);
+    fireflies.push({ mesh: f, baseX, baseY, baseZ, phase: Math.random() * Math.PI * 2, spd: 0.6 + Math.random() * 0.8 });
+  }
+}
+
+// --- Pulau Altar Bos Kuno (referensi ALTAR_BOS.jpeg) ---
+function LF_Dunia_bangunAltarBos(w) {
+  const [x, z] = w.pusat;
+  // Dasar pulau batu gelap melayang berjurang
+  scene.add(makeVoxel(36, 1.0, 36, 0xffffff, x, -0.5, z, { tex: 'dark_stone', texRepeat: [9, 9], castShadow: false }));
+  scene.add(makeVoxel(36.8, 3.6, 36.8, 0xffffff, x, -2.8, z, { tex: 'dark_stone', texRepeat: [8, 2], castShadow: false }));
+  scene.add(makeVoxel(29, 5.0, 29, 0x2b2336, x, -7.0, z, { tex: 'stone', texRepeat: [6, 2], castShadow: false }));
+  scene.add(makeVoxel(18, 3.2, 18, 0x221b2b, x, -11.0, z, { tex: 'stone', texRepeat: [4, 1], castShadow: false }));
+
+  // Lantai batu kuno arena tengah
+  scene.add(makeVoxel(22, 0.08, 22, 0xffffff, x, 0.03, z - 2, { tex: 'carved_stone', texRepeat: [6, 6], castShadow: false, edges: true }));
+
+  // Altar Konsentris Berundak di LF_Dunia_ALTAR
+  const ax = LF_Dunia_ALTAR.x, az = LF_Dunia_ALTAR.z;
+  scene.add(makeVoxel(12.2, 0.42, 12.2, 0xffffff, ax, 0.21, az, { tex: 'carved_stone', texRepeat: [4, 4], castShadow: false, edges: true }));
+  scene.add(makeVoxel(9.2, 0.45, 9.2, 0xffffff, ax, 0.62, az, { tex: 'dark_stone', texRepeat: [3, 3], castShadow: false, edges: true }));
+  scene.add(makeVoxel(6.2, 0.36, 6.2, 0xffffff, ax, 1.0, az, { tex: 'carved_stone', texRepeat: [2, 2], castShadow: false, edges: true }));
+  // Inti rune ungu menyala di tengah altar
+  scene.add(makeVoxel(3.6, 0.14, 3.6, 0xd470ff, ax, 1.2, az, { tex: 'rune_tile_purple', emissive: 0x9b30ff, emissiveIntensity: 1.0, castShadow: false }));
+  // 4 Tangga batu utama (Utara, Selatan, Timur, Barat)
+  [[0, 6.8, 3.2, 2.2], [0, -6.8, 3.2, 2.2], [6.8, 0, 2.2, 3.2], [-6.8, 0, 2.2, 3.2]].forEach(([dx, dz, sw, sd]) => {
+    scene.add(makeVoxel(sw, 0.28, sd, 0xffffff, ax + dx, 0.14, az + dz, { tex: 'stone', edges: true }));
+  });
+
+  // 6 Pilar Retak Bercahaya Ungu mengelilingi altar (dengan bongkahan melayang!)
+  const pillarRing = [
+    [-9.5, -9.5, 5.8], [9.5, -9.5, 5.8],
+    [-11.2, -1.5, 5.2], [11.2, -1.5, 5.2],
+    [-8.5, 6.8, 4.6], [8.5, 6.8, 4.6]
+  ];
+  pillarRing.forEach(([dx, dz, h]) => {
+    const pil = buildFracturedPillarVoxel(ax + dx, az + dz, h, 0xd44dff);
+    scene.add(pil);
+    if (typeof worldAnimProps !== 'undefined') worldAnimProps.push(pil);
+    addBoxCollider(ax + dx, az + dz, 1.6, 1.6);
+  });
+
+  // Anglo api ungu (brazier) di sudut-sudut altar
+  [[-6.8, -6.8], [6.8, -6.8], [-6.8, 6.8], [6.8, 6.8], [0, -10.8]].forEach(([dx, dz]) => {
+    const br = buildBrazierVoxel(ax + dx, az + dz, 0xd470ff);
+    scene.add(br);
+    braziers.push(br);
+    addBoxCollider(ax + dx, az + dz, 0.8, 0.8);
+  });
+
+  // Lentera lantai emas hangat mengapit tangga masuk selatan (kontras emas vs ungu!)
+  scene.add(buildFloorLanternVoxel(x - 2.6, z + 13.8));
+  scene.add(buildFloorLanternVoxel(x + 2.6, z + 13.8));
+  addBoxCollider(x - 2.6, z + 13.8, 0.8, 0.8);
+  addBoxCollider(x + 2.6, z + 13.8, 0.8, 0.8);
+
+  // Dinding batu hancur di sudut kiri/kanan + akar gelap melilit
+  scene.add(makeVoxel(4.6, 2.2, 1.2, 0xffffff, x - 14.5, 1.1, z + 8.5, { tex: 'dark_stone', edges: true }));
+  scene.add(makeVoxel(1.2, 1.9, 4.2, 0xffffff, x - 16.2, 0.95, z + 6.5, { tex: 'dark_stone', edges: true }));
+  scene.add(makeVoxel(4.6, 2.1, 1.2, 0xffffff, x + 14.5, 1.05, z + 8.5, { tex: 'dark_stone', edges: true }));
+  scene.add(makeVoxel(1.2, 1.8, 4.2, 0xffffff, x + 16.2, 0.9, z + 6.5, { tex: 'dark_stone', edges: true }));
+  scene.add(buildTwistedRootVoxel(x - 12.2, z + 5.8, 0.4));
+  scene.add(buildTwistedRootVoxel(x + 12.2, z + 5.8, -0.5));
+  scene.add(buildTwistedRootVoxel(x - 13.5, z - 8.5, 1.2));
+
+  // Gugusan Kristal Ungu menyala
+  [[-12.8, -5.2, 0xc77dff], [12.8, -5.2, 0xe08aff], [11.5, 7.5, 0xb565ff], [-11.5, 8.8, 0xc77dff]].forEach(([dx, dz, col]) => {
+    const cr = buildCrystalCluster(x + dx, z + dz, col);
+    scene.add(cr);
+    crystals.push(cr);
+  });
+
+  // Retakan Dimensi Raksasa di langit utara + awan badai ungu gelap
+  const skyRift = buildDimensionalRiftVoxel(x, z - 22.5, 11.5, 2.6, 0xff4fa3);
+  scene.add(skyRift);
+  if (typeof worldAnimProps !== 'undefined') worldAnimProps.push(skyRift);
+
+  for (let i = 0; i < 6; i++) {
+    const c = new THREE.Group();
+    c.add(makeVoxel(7.2, 1.3, 3.2, 0x2c203d, 0, 0, 0, { castShadow: false, opacity: 0.78 }));
+    c.add(makeVoxel(4.2, 1.1, 2.6, 0x3b284f, -0.8, 0.9, 0, { castShadow: false, opacity: 0.78 }));
+    c.position.set(x - 30 + i * 12, 11.5 + (i % 2) * 3.0, z - 24 + (i % 3) * 4);
+    scene.add(c);
+    clouds.push({ mesh: c, speed: 0.25 + (i % 3) * 0.1 });
+  }
+
+  // Bara ungu & merah muda melayang di arena altar
+  for (let i = 0; i < 26; i++) {
+    const col = i % 2 === 0 ? 0xd470ff : 0xff6bb5;
+    const f = makeVoxel(0.15, 0.15, 0.15, col, 0, 0, 0, { emissive: col, emissiveIntensity: 1.6, castShadow: false, receiveShadow: false });
+    const baseX = x + (Math.random() - 0.5) * 32;
+    const baseZ = z + (Math.random() - 0.5) * 32;
+    const baseY = 0.8 + Math.random() * 4.5;
+    f.position.set(baseX, baseY, baseZ);
+    scene.add(f);
+    fireflies.push({ mesh: f, baseX, baseY, baseZ, phase: Math.random() * Math.PI * 2, spd: 0.5 + Math.random() * 0.9 });
+  }
+}
+
 // --- Pulau dan altar (dipanggil loader, satu wilayah saja) ---
 function LF_Dunia_bangunPulau(wil) {
+  if (wil.id === 'region_2_reruntuhan') { LF_Dunia_bangunReruntuhan(wil); return; }
+  if (wil.id === 'region_3_altar_bos') { LF_Dunia_bangunAltarBos(wil); return; }
+
+  // Pulau lain (mis. Pulau Selatan)
   [wil].forEach(w => {
     const [x, z] = w.pusat;
     scene.add(makeVoxel(36, 0.9, 36, 0xffffff, x, -0.45, z, { tex: 'grass', texRepeat: [9, 9], castShadow: false }));
     scene.add(makeVoxel(36.4, 3, 36.4, 0xffffff, x, -2.4, z, { tex: 'dirt', texRepeat: [9, 1], castShadow: false }));
     scene.add(makeVoxel(30, 4, 30, 0xffffff, x, -5.9, z, { tex: 'stone', texRepeat: [6, 1], castShadow: false }));
     scene.add(makeVoxel(16, 0.08, 16, 0xffffff, x, 0.03, z, { tex: w.lantai, texRepeat: [5, 5], castShadow: false, edges: true }));
-    // Pilar di keliling arena
     [[-13, -13], [13, -13], [-13, 13], [13, 13], [-14, 0], [14, 0], [0, -14], [0, 14]].forEach(([dx, dz], i) => {
       if (w.masuk.some(([mx, mz]) => dx * mx > 10 || dz * mz > 10)) return;
       const tinggi = 2 + (i % 3);
       scene.add(makeVoxel(1.4, tinggi, 1.4, 0xffffff, x + dx, tinggi / 2, z + dz, { tex: w.hiasan, edges: true }));
       addBoxCollider(x + dx, z + dz, 1.4, 1.4);
     });
-  });
-
-  if (wil.id !== LF_Dunia_ALTAR.regionId) return;
-  // Altar Mini-Boss: panggung berundak dengan empat obor kristal
-  const { x, z } = LF_Dunia_ALTAR;
-  scene.add(makeVoxel(9, 0.12, 9, 0xffffff, x, 0.08, z, { tex: 'altar', texRepeat: [3, 3], castShadow: false, edges: true }));
-  scene.add(makeVoxel(3.6, 0.08, 3.6, 0x9b72ff, x, 0.18, z, { tex: 'anomaly', emissive: 0x5a2ca0, emissiveIntensity: 0.8, castShadow: false }));
-  [[-5, -5], [5, -5], [-5, 5], [5, 5]].forEach(([dx, dz]) => {
-    scene.add(makeVoxel(1, 3.4, 1, 0xffffff, x + dx, 1.7, z + dz, { tex: 'mossy_stone', edges: true }));
-    scene.add(makeVoxel(0.5, 0.5, 0.5, 0xc77dff, x + dx, 3.7, z + dz, { emissive: 0x7b2cbf, emissiveIntensity: 1.2, castShadow: false }));
-    addBoxCollider(x + dx, z + dz, 1, 1);
   });
 }
 

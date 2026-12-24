@@ -13,7 +13,7 @@ const LF_Dunia_LORE = {
 let LF_Dunia_dimuat = null;   // id wilayah yang objeknya sedang ada di scene
 let LF_Dunia_objek = [];      // objek scene milik wilayah itu
 const LF_Dunia_simpanan = {}; // progres per wilayah selama sesi ini
-const LF_Dunia_daftarIsi = () => [colliders, breakables, campfires, clouds, crystals, swayingTrees, braziers, fireflies];
+const LF_Dunia_daftarIsi = () => [colliders, breakables, campfires, clouds, crystals, swayingTrees, braziers, fireflies, worldAnimProps];
 const LF_Dunia_ingatan = (id) => LF_Dunia_simpanan[id] ||
   (LF_Dunia_simpanan[id] = { musuh: [], drop: [], aktor: [], peti: new Set() });
 

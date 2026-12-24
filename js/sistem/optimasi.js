@@ -12,6 +12,12 @@ function LF_Optimasi_dinamis() {
   fireflies.forEach(f => s.add(f.mesh));
   braziers.forEach(b => s.add(b.userData.flame));
   campfires.forEach(c => { s.add(c.mesh.userData.flame1); s.add(c.mesh.userData.flame2); });
+  if (typeof worldAnimProps !== 'undefined') {
+    worldAnimProps.forEach(p => {
+      if (p.userData && p.userData.floatingChunk) s.add(p.userData.floatingChunk);
+      else s.add(p);
+    });
+  }
   // Di PC pohon tetap bergoyang; di mode hemat goyangan dimatikan
   if (!LF_HEMAT) swayingTrees.forEach(t => s.add(t.userData.canopy));
   return s;

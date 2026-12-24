@@ -27,15 +27,35 @@ function animate(now) {
   updateLighting(rawDt);
   if (typeof Tekstur !== 'undefined') Tekstur.update(rawDt);
 
-  // Awan melayang lebih luas (dunia 72x72)
+  // Awan melayang relatif terhadap pusat wilayah aktif
+  const [cloudCX] = LF_Dunia_pusatCahaya();
   clouds.forEach(c => {
     c.mesh.position.x += c.speed * rawDt;
-    if (c.mesh.position.x > 52) c.mesh.position.x = -52;
+    if (c.mesh.position.x > cloudCX + 52) c.mesh.position.x = cloudCX - 52;
   });
 
   // Kristal anomali mengambang halus
   crystals.forEach((cr, i) => {
     cr.children[0].position.y = 0.75 + Math.sin(tSec * 2.1 + i * 1.1) * 0.07;
+  });
+
+  // Properti diorama beranimasi: batu rune melayang, retakan dimensi, bongkahan pilar
+  worldAnimProps.forEach(p => {
+    const ud = p.userData;
+    if (!ud) return;
+    if (ud.isFloatRune) {
+      p.position.y = ud.baseY + Math.sin(tSec * 2.2 + ud.phase) * 0.22;
+      p.rotation.y += rawDt * 0.85;
+    } else if (ud.isRift) {
+      p.position.y = ud.baseY + Math.sin(tSec * 1.6 + ud.phase) * 0.14;
+      const pulse = 1 + Math.sin(tSec * 3.8 + ud.phase) * 0.06;
+      p.scale.setScalar((p.userData.baseScale || p.scale.x) * (p.userData.baseScale ? pulse : 1));
+      if (!p.userData.baseScale) p.userData.baseScale = p.scale.x;
+    } else if (ud.floatingChunk) {
+      ud.floatingChunk.position.y = ud.baseY + Math.sin(tSec * 1.9 + ud.phase) * 0.18;
+      ud.floatingChunk.rotation.y += rawDt * 0.55;
+      ud.floatingChunk.rotation.x += rawDt * 0.25;
+    }
   });
 
   // Pohon bergoyang tertiup angin sepoi-sepoi

@@ -10,6 +10,7 @@ const crystals = [];
 const swayingTrees = [];
 const braziers = [];
 const fireflies = [];
+const worldAnimProps = [];
 
 function addBoxCollider(x, z, w, d) {
   colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
@@ -228,32 +229,70 @@ function buildWorld() {
   scene.add(buildTentVoxel(-8.5, 22.8, -0.55));
   addBoxCollider(-8.5, 22.8, 2.4, 2.4);
 
-  // Pohon tersebar lebih luas di seluruh Lembah Balok
+  // Pohon pinus bertingkat & pohon daun emas seperti referensi HUTAN_BARA.jpeg
   const treeSpots = [
-    // Sekitar kamp & zona tengah
-    [-10, 14, 1.15, 0x3a7d44], [-15, 11, 1.0, 0x2f6b3a], [-17, 6, 1.2, 0x3e8747],
-    [-17, -11, 1.1, 0x357040], [-14, -15, 1.0, 0x2f6b3a],
-    [7, 13, 1.05, 0x3e8747], [16, 4, 1.2, 0x357040], [17, -2, 1.05, 0x2f6b3a],
-    [15, -9, 1.15, 0x3a7d44], [12, -16, 1.0, 0x2f6b3a],
-    [10.5, 7.2, 0.9, 0x458f4b], [13.8, -5.2, 0.95, 0x3a7d44],
-    [-7.5, 4.2, 0.85, 0x458f4b],
+    // Sekitar kamp & zona tengah (mix pinus gelap & pohon daun musim gugur hangat)
+    [-10, 14, 1.15, 'pine', 0x265c4a], [-15, 11, 1.05, 'autumn'], [-17, 6, 1.2, 'pine', 0x204f3f],
+    [-17, -11, 1.1, 'pine', 0x285e4c], [-14, -15, 1.0, 'autumn'],
+    [7, 13, 1.08, 'pine', 0x245746], [16, 4, 1.2, 'autumn'], [17, -2, 1.05, 'pine', 0x1f4d3d],
+    [15, -9, 1.15, 'pine', 0x2a614e], [12, -16, 1.02, 'autumn'],
+    [10.5, 7.2, 0.92, 'pine', 0x285e4c], [13.8, -5.2, 0.95, 'pine', 0x204f3f],
+    [-7.5, 4.2, 0.88, 'autumn'],
     // Hutan Timur Dalam
-    [24, 10, 1.25, 0x2f6b3a], [27.5, 8, 1.15, 0x3a7d44], [25, -3.5, 1.3, 0x265c2e],
-    [28.5, -10.5, 1.2, 0x357040], [23.5, -16.5, 1.1, 0x2f6b3a], [27, -22, 1.25, 0x3a7d44],
-    [20.5, -24, 1.05, 0x3e8747], [14.5, -26.5, 1.2, 0x2f6b3a],
+    [24, 10, 1.25, 'pine', 0x1f4d3d], [27.5, 8, 1.15, 'autumn'], [25, -3.5, 1.3, 'pine', 0x1a4235],
+    [28.5, -10.5, 1.2, 'pine', 0x245746], [23.5, -16.5, 1.1, 'pine', 0x204f3f], [27, -22, 1.25, 'autumn'],
+    [20.5, -24, 1.05, 'pine', 0x265c4a], [14.5, -26.5, 1.2, 'pine', 0x1f4d3d],
     // Hutan & Bukit Barat Luar
-    [-26, 16, 1.2, 0x3a7d44], [-28.5, 9.5, 1.1, 0x2f6b3a], [-29, -15.5, 1.3, 0x265c2e],
-    [-23, -21, 1.15, 0x357040], [-16.5, -25.5, 1.25, 0x2f6b3a], [-22, 24.5, 1.15, 0x3e8747],
+    [-26, 16, 1.2, 'pine', 0x245746], [-28.5, 9.5, 1.1, 'autumn'], [-29, -15.5, 1.3, 'pine', 0x1a4235],
+    [-23, -21, 1.15, 'pine', 0x265c4a], [-16.5, -25.5, 1.25, 'autumn'], [-22, 24.5, 1.15, 'pine', 0x204f3f],
     // Padang Selatan
-    [6.5, 22.5, 1.1, 0x3a7d44], [3.2, 27.5, 1.0, 0x458f4b], [-5.2, 27.8, 1.2, 0x357040],
-    [-16.5, 27.5, 1.1, 0x2f6b3a], [27.5, 24.5, 1.2, 0x3a7d44], [29, 15.5, 1.05, 0x3e8747]
+    [6.5, 22.5, 1.1, 'pine', 0x265c4a], [3.2, 27.5, 1.0, 'autumn'], [-5.2, 27.8, 1.2, 'pine', 0x204f3f],
+    [-16.5, 27.5, 1.1, 'pine', 0x245746], [27.5, 24.5, 1.2, 'autumn'], [29, 15.5, 1.05, 'pine', 0x265c4a]
   ];
-  treeSpots.forEach(([tx, tz, ts, tc]) => {
-    const tree = buildTreeVoxel(tx, tz, ts, tc);
+  treeSpots.forEach(([tx, tz, ts, kind, tc]) => {
+    const tree = kind === 'autumn' ? buildAutumnTreeVoxel(tx, tz, ts) : buildPineTreeVoxel(tx, tz, ts, tc || 0x265c4a);
     scene.add(tree);
     swayingTrees.push(tree);
     addBoxCollider(tx, tz, 0.9 * ts, 0.9 * ts);
   });
+
+  // Gerbang batu kuno berukir spiral (ikonik HUTAN_BARA.jpeg) di sisi barat-utara hutan
+  scene.add(buildAncientGateVoxel(-22.5, -18.5, 0.65));
+  addBoxCollider(-22.5, -18.5, 5.2, 2.2);
+
+  // Batang kayu tumbang & bangku kayu di sekitar api unggun kamp
+  const fallenLogs = [
+    [2.3, 7.6, -0.45, false],
+    [-2.5, 6.2, 0.55, false],
+    [5.8, 10.6, 0.3, true],
+    [-6.2, 13.8, -0.7, true],
+    [13.2, -11.4, 0.6, true],
+    [-8.5, -2.1, 0.25, false]
+  ];
+  fallenLogs.forEach(([lx, lz, rot, hollow]) => {
+    scene.add(buildFallenLogVoxel(lx, lz, rot, hollow));
+    addBoxCollider(lx, lz, 1.6, 0.8);
+  });
+
+  // Jamur bara bercahaya & jamur hutan di dekat pohon, batu, dan api unggun
+  [
+    [1.8, 6.3, true], [-1.9, 9.4, true], [4.6, 11.4, true], [-5.2, 8.6, true],
+    [12.2, 5.6, true], [-11.8, 12.2, true], [14.8, -8.2, true], [-15.2, -3.5, true],
+    [-8.2, 16.4, false], [10.4, 15.8, false], [-20.5, 13.5, true]
+  ].forEach(([mx, mz, glow]) => {
+    scene.add(buildMushroomCluster(mx, mz, glow));
+  });
+
+  // Pakis & semak rimbun khas hutan
+  [
+    [3.8, 6.2, 1.0], [-4.5, 7.2, 1.1], [8.5, 3.2, 1.2], [-9.2, 11.5, 1.0],
+    [15.4, 1.8, 1.15], [-16.2, 3.8, 1.1], [11.2, -12.5, 1.0], [-12.4, -14.2, 1.2],
+    [4.2, 24.2, 1.1], [-6.8, 25.4, 1.0]
+  ].forEach(([fx, fz, fs]) => scene.add(buildFernCluster(fx, fz, fs)));
+  [
+    [-8.5, 12.8, 1.0], [9.2, 11.8, 1.1], [-14.5, 8.2, 0.95], [14.2, -1.5, 1.0],
+    [-19.5, -13.5, 1.1], [19.8, -8.5, 1.05], [7.5, 19.5, 0.9]
+  ].forEach(([bx, bz, bs]) => scene.add(buildBushVoxel(bx, bz, bs, 0x355e3a)));
 
   // Gugusan batu berlumut
   [[-19, 16, 1.1], [23, 2, 1.2], [-20, -17, 1.3], [14, -22, 1.0], [9, 25, 1.1], [-27, 22, 1.2]].forEach(([rx, rz, rs]) => {

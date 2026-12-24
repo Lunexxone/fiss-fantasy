@@ -283,6 +283,89 @@ const Tekstur = (() => {
         ctx.fillRect(0, 13, size, 2);
         break;
       }
+      case 'rune_tile': {
+        drawNoiseGrid(ctx, size, 0x4b5568, rng, 10, 0x3b4354, 0.2);
+        ctx.fillStyle = '#2d3442';
+        ctx.fillRect(0, 0, size, 1);
+        ctx.fillRect(0, 15, size, 1);
+        ctx.fillRect(0, 0, 1, size);
+        ctx.fillRect(15, 0, 1, size);
+        ctx.fillStyle = '#68f2ff';
+        ctx.fillRect(5, 3, 6, 1);
+        ctx.fillRect(4, 4, 1, 4);
+        ctx.fillRect(11, 4, 1, 4);
+        ctx.fillRect(7, 5, 2, 5);
+        ctx.fillRect(5, 11, 6, 1);
+        ctx.fillStyle = '#b8fbff';
+        ctx.fillRect(7, 7, 2, 2);
+        break;
+      }
+      case 'rune_tile_purple': {
+        drawNoiseGrid(ctx, size, 0x423a54, rng, 10, 0x322a42, 0.2);
+        ctx.fillStyle = '#241e30';
+        ctx.fillRect(0, 0, size, 1);
+        ctx.fillRect(0, 15, size, 1);
+        ctx.fillRect(0, 0, 1, size);
+        ctx.fillRect(15, 0, 1, size);
+        ctx.fillStyle = '#d470ff';
+        ctx.fillRect(4, 4, 8, 1);
+        ctx.fillRect(4, 11, 8, 1);
+        ctx.fillRect(7, 3, 2, 10);
+        ctx.fillRect(5, 7, 6, 2);
+        ctx.fillStyle = '#ffb8f6';
+        ctx.fillRect(7, 7, 2, 2);
+        break;
+      }
+      case 'carved_stone': {
+        drawNoiseGrid(ctx, size, 0x7c7f88, rng, 10, 0x676a73, 0.2);
+        // Spiral/maze relief carving like ancient stone gate & boss altar
+        ctx.fillStyle = '#484b54';
+        ctx.fillRect(0, 0, size, 1);
+        ctx.fillRect(0, 15, size, 1);
+        ctx.fillRect(0, 0, 1, size);
+        ctx.fillRect(15, 0, 1, size);
+        ctx.fillRect(2, 2, 12, 1);
+        ctx.fillRect(2, 2, 1, 12);
+        ctx.fillRect(2, 13, 12, 1);
+        ctx.fillRect(13, 2, 1, 9);
+        ctx.fillRect(5, 5, 6, 1);
+        ctx.fillRect(5, 5, 1, 6);
+        ctx.fillRect(5, 10, 6, 1);
+        ctx.fillRect(10, 5, 1, 4);
+        ctx.fillRect(7, 7, 2, 2);
+        ctx.fillStyle = '#9aa0ab';
+        ctx.fillRect(3, 3, 10, 1);
+        ctx.fillRect(6, 6, 4, 1);
+        break;
+      }
+      case 'dark_stone': {
+        drawNoiseGrid(ctx, size, 0x453d52, rng, 14, 0x322b3d, 0.25);
+        ctx.fillStyle = '#231e2c';
+        ctx.fillRect(0, 7, size, 1);
+        ctx.fillRect(7, 0, 1, 8);
+        ctx.fillRect(15, 8, 1, 8);
+        ctx.fillStyle = '#5e536e';
+        ctx.fillRect(1, 0, 5, 1);
+        ctx.fillRect(9, 8, 5, 1);
+        break;
+      }
+      case 'corrupted_stone': {
+        drawNoiseGrid(ctx, size, 0x392b47, rng, 12, 0x291e36, 0.25);
+        ctx.fillStyle = '#20162b';
+        ctx.fillRect(0, 7, size, 1);
+        ctx.fillRect(8, 0, 1, 16);
+        // Glowing magenta energy fissure cracks
+        ctx.fillStyle = '#b44cff';
+        ctx.fillRect(3, 2, 1, 5);
+        ctx.fillRect(4, 5, 3, 1);
+        ctx.fillRect(6, 6, 1, 4);
+        ctx.fillRect(7, 9, 5, 1);
+        ctx.fillRect(11, 10, 1, 4);
+        ctx.fillStyle = '#ff9ef0';
+        ctx.fillRect(6, 6, 1, 2);
+        ctx.fillRect(8, 9, 2, 1);
+        break;
+      }
       default: {
         drawNoiseGrid(ctx, size, 0xd8dce3, rng, 14);
       }
@@ -306,7 +389,7 @@ const Tekstur = (() => {
         ctx.fillRect(x, y, 1, 1);
       }
     }
-    if (name === 'stone' || name === 'mossy_stone' || name === 'path' || name === 'ruin') {
+    if (name === 'stone' || name === 'mossy_stone' || name === 'path' || name === 'ruin' || name === 'dark_stone' || name === 'carved_stone' || name === 'corrupted_stone' || name === 'rune_tile' || name === 'rune_tile_purple') {
       ctx.fillStyle = '#2e2e2e';
       ctx.fillRect(0, 7, size, 1);
       ctx.fillRect(7, 0, 1, 8);
@@ -366,7 +449,12 @@ const Tekstur = (() => {
     tent: 0xffffff,
     altar: 0xffffff,
     anomaly: 0xffffff,
-    ruin: 0xffffff
+    ruin: 0xffffff,
+    rune_tile: 0xffffff,
+    rune_tile_purple: 0xffffff,
+    carved_stone: 0xffffff,
+    dark_stone: 0xffffff,
+    corrupted_stone: 0xffffff
   };
 
   return { get, getBump, update, PRESET_TINT };
