@@ -1,0 +1,49 @@
+/* Prolog, kotak dialog retro, misi jurnal */
+#dialogue-box, #lf-cerita-bubble {
+  border: 6px double var(--border-light);
+  border-radius: 0;
+  box-shadow: 0 0 0 3px var(--border-dark);
+}
+#dialogue-box .portrait-frame canvas { image-rendering: pixelated; }
+
+#hud-stats, #hud-right, #hud-controls, #touch-ui { transition: opacity 0.9s ease; }
+body.lf-prolog #hud-stats,
+body.lf-prolog #hud-right,
+body.lf-prolog #hud-controls,
+body.lf-prolog #touch-ui { opacity: 0 !important; visibility: hidden; }
+
+#lf-cerita-bubble {
+  display: none; position: fixed; z-index: 15;
+  left: 50%; bottom: calc(48px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  width: min(330px, calc(100vw - 16px)); padding: 10px 12px;
+  background: var(--bg-panel); color: var(--text-main); pointer-events: auto;
+}
+#lf-cerita-bubble.show { display: block; }
+.lf-cerita-nama { color: var(--accent); font-weight: 700; font-size: 12px; }
+#lf-cerita-bubble p { margin: 6px 0 8px; font-size: 13px; line-height: 1.5; min-height: 4.5em; }
+.lf-cerita-opsi { display: grid; gap: 6px; }
+.lf-cerita-opsi button { text-align: left; }
+
+#lf-dunia-lewati {
+  display: none; position: fixed; z-index: 30; pointer-events: auto;
+  top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%);
+}
+#lf-dunia-lewati.show { display: block; }
+
+.lf-dunia-indikator {
+  display: none; position: absolute; transform: translate(-50%, -100%);
+  padding: 3px 8px; white-space: nowrap; pointer-events: none;
+  background: var(--bg-panel-solid); color: var(--accent);
+  border: 3px double var(--accent); font-size: 12px; font-weight: 700;
+}
+body.lf-dekat-raka #interact-prompt { display: none; }
+
+.lf-cerita-misi ul { list-style: none; margin: 6px 0; padding: 0; }
+.lf-cerita-misi li.ok { color: var(--st-col); }
+.lf-cerita-misi small { color: var(--text-dim); }
+
+/* Layar sempit: bubble di bawah HUD, tombol lewati di atas tombol sentuh */
+@media (max-width: 700px) {
+  #lf-cerita-bubble { top: calc(170px + env(safe-area-inset-top, 0px)); bottom: auto; }
+  #lf-dunia-lewati { top: auto; bottom: calc(230px + env(safe-area-inset-bottom, 0px)); white-space: nowrap; }
+}

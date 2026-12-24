@@ -99,6 +99,13 @@ const SFX = (() => {
       tone(520, 0.07, 'square', 0.05, 780);
       setTimeout(() => tone(780, 0.09, 'square', 0.05, 1040), 55);
     },
+    desisBara() {
+      noise(1.6, 3200, 0.035, 'highpass');
+      [180, 520, 900, 1250].forEach(ms => setTimeout(() => noise(0.04, 1800, 0.06), ms));
+    },
+    chimeCheckpoint() {
+      [523, 784, 1047].forEach((n, i) => setTimeout(() => tone(n, 0.32, 'square', 0.04), i * 110));
+    },
     bell() {
       [196, 392, 588].forEach((f, i) => setTimeout(() => tone(f, 1.1, 'sine', 0.09), i * 160));
     },

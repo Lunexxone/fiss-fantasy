@@ -223,6 +223,7 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (gameState !== 'playing') return;
+  if (LF_Karakter_terkunci() && k !== 'j') { keys.add(k); return; }
 
   if (k === ' ') performDodge();
   if (k === 'f' || k === 'z') performPlayerAttack();
@@ -247,7 +248,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   if (e.pointerId !== lookId) return;
-  if (gameState === 'playing' && !Dialogue.active && !modalOpen()) camYaw -= (e.clientX - lookX) * 0.006;
+  if (gameState === 'playing' && (!Dialogue.active || LF_Dunia_kameraBebas()) && !modalOpen()) camYaw -= (e.clientX - lookX) * 0.006;
   lookX = e.clientX;
 });
 ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t =>
@@ -256,7 +257,7 @@ canvas.addEventListener('pointermove', (e) => {
 canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
   SFX.unlock();
-  if (gameState === 'playing' && !Dialogue.active && !modalOpen()) {
+  if (gameState === 'playing' && !Dialogue.active && !modalOpen() && !LF_Karakter_terkunci()) {
     performPlayerAttack();
   }
 });
@@ -268,12 +269,7 @@ document.getElementById('btn-start').onclick = () => {
   document.getElementById('title-screen').style.display = 'none';
   gameState = 'playing';
   showChapterBanner('BABAK 1', 'ASAP DI LEMBAH');
-  Dialogue.start([
-    { speaker: 'RAKA', text: 'Ugh... kepalaku. Badai balok itu menjatuhkan seluruh menara pemancar lembah...' },
-    { speaker: 'RAKA', text: 'Api unggun masih menyala di depan. Aku harus bicara dengan Tetua Bima di dekat kamp.' }
-  ], () => {
-    saveGame(true);
-  }, { x: 1.5, z: 7.5, zoom: 11.2 });
+  LF_Cerita_Intro.mulai();
 };
 
 const btnCont = document.getElementById('btn-continue');
@@ -285,6 +281,7 @@ if (hasSave()) {
     loadSave();
     document.getElementById('title-screen').style.display = 'none';
     gameState = 'playing';
+    LF_Cerita_Intro.lanjutkan();
     toast('Save game berhasil dimuat!');
   };
 }
@@ -294,7 +291,7 @@ document.getElementById('btn-close-craft').onclick = () => toggleModal('craft-mo
 document.getElementById('btn-journal').onclick = () => toggleModal('journal-modal');
 document.getElementById('btn-close-journal').onclick = () => toggleModal('journal-modal', false);
 const btnQuickPotion = document.getElementById('btn-quick-potion');
-if (btnQuickPotion) btnQuickPotion.onclick = () => { SFX.unlock(); usePotion(); };
+if (btnQuickPotion) btnQuickPotion.onclick = () => { SFX.unlock(); if (!LF_Karakter_terkunci()) usePotion(); };
 document.getElementById('btn-mute').onclick = (e) => {
   const m = SFX.toggleMute();
   e.target.textContent = m ? 'SFX: OFF' : 'SFX: ON';

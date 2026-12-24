@@ -80,6 +80,7 @@ function nearAltar() {
 function activateAltar() {
   if (altarBusy) return;
   altarBusy = true;
+  window.dispatchEvent(new CustomEvent('lf:altar_boss_cutscene', { detail: { ...ALTAR_POS } }));
   Dialogue.start([
     { speaker: 'RAKA', text: 'Rune Embun Tua... Gema Retak... Bara Terakhir. Satu per satu kupasang di batu altar.' },
     { speaker: 'RAKA', text: 'Segelnya bergetar. Inilah saatnya.' }

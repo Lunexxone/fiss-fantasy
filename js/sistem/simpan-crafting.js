@@ -182,4 +182,5 @@ function renderJournalModal() {
     div.textContent = `• ${cl}`;
     wrap.appendChild(div);
   });
+  LF_Cerita_renderJurnal(wrap);
 }

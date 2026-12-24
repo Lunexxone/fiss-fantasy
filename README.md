@@ -20,6 +20,11 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 24 Desember 2026: Prolog
+- Permainan baru: bangun di api unggun, sapaan Raka Tua, misi jurnal "Bara yang Belum Padam", lalu jelajah bebas. Bisa dilewati (Esc).
+- Indikator E / Bicara di atas Raka Tua dan kamera menghadapnya saat bicara.
+- File baru: `css/cerita.css`, `js/cerita/intro.js`, `js/dunia/intro-dunia.js`, `js/karakter/intro-karakter.js`.
+
 ### 23 Desember 2026: Perbaikan tampilan lobby
 - `style.css` diberi nomor versi (`?v=`) supaya browser tidak memakai file lama dari cache. Ganti nomornya setiap CSS diubah.
 

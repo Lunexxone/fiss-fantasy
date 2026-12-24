@@ -114,7 +114,7 @@ function animate(now) {
     if (keys.has('arrowleft')) camYaw += 2.4 * dt;
     if (keys.has('arrowright')) camYaw -= 2.4 * dt;
 
-    const mv = getMoveInputVector();
+    const mv = LF_Karakter_terkunci() ? { x: 0, z: 0, len: 0, mag: 0 } : getMoveInputVector();
     if (player.dodgeTimer > 0) {
       player.dodgeTimer -= dt;
       const dp = 1 - Math.max(0, player.dodgeTimer / 0.22);
@@ -202,7 +202,7 @@ function animate(now) {
     updateEnemies(dt);
 
     // Update Interact Prompt
-    const inter = getNearestInteractable();
+    const inter = LF_Karakter_terkunci() ? null : getNearestInteractable();
     const promptEl = document.getElementById('interact-prompt');
     if (inter) {
       promptEl.textContent = inter.label;
@@ -217,6 +217,9 @@ function animate(now) {
   }
 
   updateRunes(dt);
+  LF_Dunia_update(dt);
+  LF_Karakter_update(dt);
+  LF_Cerita_update(dt);
 
   // Projectiles update
   for (let i = projectiles.length - 1; i >= 0; i--) {

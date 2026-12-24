@@ -49,7 +49,7 @@ function aimForTouch() {
 function bindBtn(id, fn, repeat = false) {
   const el = document.getElementById(id);
   let timer = null;
-  const run = () => { if (gameState === 'playing') fn(); };
+  const run = () => { if (gameState === 'playing' && !LF_Karakter_terkunci()) fn(); };
   el.addEventListener('pointerdown', (e) => {
     SFX.unlock();
     e.preventDefault();

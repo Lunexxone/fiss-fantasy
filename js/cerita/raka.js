@@ -66,7 +66,7 @@ function rakaMenu(used, intro) {
 }
 
 function interactRaka(npc) {
-  const focus = { x: npc.x, z: npc.z, zoom: 10.5 };
+  const focus = null; // kamera bahu diatur js/dunia/intro-dunia.js
   if (!Story.rakaMet) {
     Story.rakaMet = true;
     Dialogue.start([
