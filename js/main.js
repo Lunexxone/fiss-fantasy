@@ -3,6 +3,7 @@
 // === 9. Game Loop ===
 const LF_awalDunia = scene.children.length;
 buildWorld();
+LF_Dunia_bangunPulau();
 LF_Optimasi_dunia(scene.children.slice(LF_awalDunia));
 syncWeaponVisual();
 Story.updateHUD();
@@ -115,7 +116,7 @@ function animate(now) {
       player.st = Math.min(player.maxSt, player.st + 34 * dt);
     }
 
-    const LF_px = player.x, LF_pz = player.z; // posisi sebelum bergerak
+    LF_Dunia_jembatanMisi(); // sebelum gerak, agar save di pulau baru tidak tertarik balik
 
     // Putar kamera dengan panah kiri/kanan
     if (keys.has('arrowleft')) camYaw += 2.4 * dt;
@@ -162,7 +163,6 @@ function animate(now) {
     player.vx *= Math.pow(0.05, dt);
     player.vz *= Math.pow(0.05, dt);
     resolveCollisions(player, 0.52);
-    LF_Dunia_batasiGerak(LF_px, LF_pz);
 
     // Animasi anggota tubuh Raka dengan blend jalan <-> napas diam
     const u = player.mesh.userData;
@@ -226,7 +226,6 @@ function animate(now) {
 
   updateRunes(dt);
   LF_Dunia_update(dt);
-  LF_Dunia_jembatanMisi();
   LF_Dunia_updateWilayah(dt);
   LF_Karakter_update(dt);
   LF_Cerita_update(dt);
@@ -248,7 +247,7 @@ function animate(now) {
       projectiles.splice(i, 1);
       continue;
     }
-    if (p.life <= 0 || Math.abs(p.x) > WORLD_HALF || Math.abs(p.z) > WORLD_HALF) {
+    if (p.life <= 0 || Math.abs(p.x) > 82 || Math.abs(p.z) > 82) {
       spawnVoxelBurst(p.x, 0.85, p.z, p.color, 5, 3.5, 0.16);
       scene.remove(p.mesh);
       projectiles.splice(i, 1);
@@ -360,7 +359,8 @@ function animate(now) {
     camTarget.z - fz * camDist + rz * (camShoulder + sx)
   );
   // Kamera tidak boleh masuk ke dalam hutan pembatas
-  const limit = WORLD_HALF - 1.4;
+  // Batas dilonggarkan bertahap saat pemain mendekati tepi / berada di wilayah baru
+  const limit = WORLD_HALF - 1.4 + Math.max(0, Math.max(Math.abs(camTarget.x), Math.abs(camTarget.z)) - 27) * 10;
   const cx = camera.position.x, cz = camera.position.z;
   camera.position.x = Math.max(-limit, Math.min(limit, cx));
   camera.position.z = Math.max(-limit, Math.min(limit, cz));

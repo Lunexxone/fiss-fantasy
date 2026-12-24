@@ -1,8 +1,7 @@
 'use strict';
 
 function resolveCollisions(ent, radius = 0.52) {
-  ent.x = Math.max(-WORLD_HALF + radius + 1.0, Math.min(WORLD_HALF - radius - 1.0, ent.x));
-  ent.z = Math.max(-WORLD_HALF + radius + 1.0, Math.min(WORLD_HALF - radius - 1.0, ent.z));
+  LF_Dunia_jagaBatas(ent, radius);
 
   for (const c of colliders) {
     const cx = Math.max(c.minX, Math.min(ent.x, c.maxX));

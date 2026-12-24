@@ -159,6 +159,9 @@ function buildBorderForest() {
       spots.push([i, -row], [i, row], [-row, i], [row, i]);
     }
   }
+  // Celah di hutan untuk jalan ke wilayah baru (barat, timur, selatan)
+  const celah = ([x, z]) => (Math.abs(x) > 33 && Math.abs(z - 4) < 5) || (z > 33 && Math.abs(x) < 5);
+  spots.splice(0, spots.length, ...spots.filter(p => !celah(p)));
   const layers = [ // lebar, tinggi, posisi y, warna
     [0.55, 1.8, 0.9, 0x6b4a32],
     [2.3, 1.1, 2.1, 0x2f6b3a],

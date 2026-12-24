@@ -38,7 +38,6 @@ function randomSpot({ minX = -29, maxX = 29, minZ = -29, maxZ = 29, taken = [], 
     x = minX + Math.random() * (maxX - minX);
     z = minZ + Math.random() * (maxZ - minZ);
     const blocked = colliders.some(c => x > c.minX - 1 && x < c.maxX + 1 && z > c.minZ - 1 && z < c.maxZ + 1)
-      || LF_Dunia_terkunci(x, z)
       || (x > 10.5 && x < 26.5 && z > 12.5 && z < 24.5) // danau
       || Math.hypot(x, z - 8) < campGap
       || Math.hypot(x - player.x, z - player.z) < 10

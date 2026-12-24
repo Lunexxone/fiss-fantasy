@@ -105,9 +105,9 @@ function buildWorld() {
   // Jalan batu bertekstur menghubungkan seluruh bioma
   const pathTiles = [];
   // Utara-Selatan utama (Menara Selatan -> Kamp -> Altar Utara)
-  for (let z = -22; z <= 24; z += 1.65) pathTiles.push([0, z]);
+  for (let z = -22; z <= 34; z += 1.65) pathTiles.push([0, z]);
   // Timur-Barat utama (Reruntuhan Barat -> Kamp -> Hutan Timur)
-  for (let x = -25; x <= 25; x += 1.65) pathTiles.push([x, 4]);
+  for (let x = -34; x <= 34; x += 1.65) pathTiles.push([x, 4]);
   // Jalur ke Reruntuhan Barat (Kira)
   for (let x = -19; x <= 0; x += 1.65) pathTiles.push([x, -3]);
   // Jalur ke Danau Tenggara
@@ -179,7 +179,7 @@ function buildWorld() {
     [-24.5, -11.5, 1.6, 3.4, 1.6],
     [-24.5, -9, 1.4, 0.85, 6.2], // arch luar
     [-21.5, 10.5, 3.8, 1.8, 1.4],
-    [-27.5, 2.5, 1.8, 2.6, 4.0]
+    [-27.5, -2.5, 1.8, 2.6, 4.0]
   ];
   ruins.forEach(([rx, rz, rw, rh, rd], idx) => {
     if (idx === 2) {
@@ -233,7 +233,7 @@ function buildWorld() {
     [10.5, 7.2, 0.9, 0x458f4b], [13.8, -5.2, 0.95, 0x3a7d44],
     [-7.5, 4.2, 0.85, 0x458f4b],
     // Hutan Timur Dalam
-    [24, 10, 1.25, 0x2f6b3a], [27.5, 4.5, 1.15, 0x3a7d44], [25, -3.5, 1.3, 0x265c2e],
+    [24, 10, 1.25, 0x2f6b3a], [27.5, 8, 1.15, 0x3a7d44], [25, -3.5, 1.3, 0x265c2e],
     [28.5, -10.5, 1.2, 0x357040], [23.5, -16.5, 1.1, 0x2f6b3a], [27, -22, 1.25, 0x3a7d44],
     [20.5, -24, 1.05, 0x3e8747], [14.5, -26.5, 1.2, 0x2f6b3a],
     // Hutan & Bukit Barat Luar

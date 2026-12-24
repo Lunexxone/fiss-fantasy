@@ -20,6 +20,11 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 24 Desember 2026: Wilayah baru di luar lembah
+- Sekat di dalam lembah dihapus; lembah bisa dijelajahi bebas.
+- Tiga pulau baru dengan mini-boss. Jembatannya muncul setelah misi utama selesai: Reruntuhan Jauh (barat), Altar Timur (timur), Pulau Selatan (selatan).
+- Minimap melebar setelah wilayah baru terbuka.
+
 ### 24 Desember 2026: Wilayah terkunci dan mini-boss
 - Tiga wilayah: Hutan Timur, Reruntuhan Barat, Altar Utara, dengan gerbang yang terbuka sesuai misi (`js/dunia/wilayah.js`).
 - Mini-boss baru di Hutan Timur dan Reruntuhan Barat; Golem Anomali tetap di Altar Utara.

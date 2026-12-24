@@ -9,14 +9,16 @@ function LF_Dunia_jembatanMisi() {
     try { localStorage.removeItem(LF_Dunia_KUNCI_KALAH); } catch (_) {}
   }
   const kirim = (nama, detail) => window.dispatchEvent(new CustomEvent(nama, { detail }));
-  const altar = Story.chapter >= 3 || Story.bossDefeated || Story.questId === 'activate_altar';
-  const inti = altar || Story.questId === 'collect_runes';
-
-  if (Story.chapter >= 2) {
-    if (!LF_Dunia_terbuka.has('region_2_reruntuhan')) kirim('lf:region_unlocked', { regionId: 'region_2_reruntuhan' });
-    if (!LF_Dunia_siapSummon.has('region_1_hutan')) kirim('lf:miniboss_summon_ready', { regionId: 'region_1_hutan', spawnPointId: 'summon_hutan' });
-  }
-  if (inti && !LF_Dunia_siapSummon.has('region_2_reruntuhan')) kirim('lf:miniboss_summon_ready', { regionId: 'region_2_reruntuhan', spawnPointId: 'summon_reruntuhan' });
-  if (altar && !LF_Dunia_terbuka.has('region_3_altar')) kirim('lf:region_unlocked', { regionId: 'region_3_altar' });
-  if (Story.chapter >= 3 && !LF_Dunia_siapSummon.has('region_3_altar')) kirim('lf:miniboss_summon_ready', { regionId: 'region_3_altar', spawnPointId: 'summon_altar' });
+  // Syarat tiap wilayah = satu misi utama
+  const syarat = {
+    region_1_hutan: Story.chapter >= 2,                                        // hanya mini-boss-nya
+    region_2_reruntuhan: Story.chapter >= 2,                                   // Bersihkan Hutan Timur
+    region_3_altar: Story.chapter >= 3 || Story.questId === 'activate_altar',  // tiga rune terkumpul
+    region_4_selatan: Story.bossDefeated                                       // Golem dikalahkan
+  };
+  LF_Dunia_WILAYAH.forEach(w => {
+    if (!syarat[w.id]) return;
+    if (!LF_Dunia_terbuka.has(w.id)) kirim('lf:region_unlocked', { regionId: w.id });
+    if (!LF_Dunia_siapSummon.has(w.id)) kirim('lf:miniboss_summon_ready', { regionId: w.id, spawnPointId: w.summon.id });
+  });
 }

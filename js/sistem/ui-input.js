@@ -49,12 +49,16 @@ function drawMinimap() {
   if (!mmCtx || typeof WORLD_HALF === 'undefined') return;
   const w = minimapCanvas.width;
   const h = minimapCanvas.height;
-  const toX = (wx) => ((wx + WORLD_HALF) / (WORLD_HALF * 2)) * w;
-  const toY = (wz) => ((wz + WORLD_HALF) / (WORLD_HALF * 2)) * h;
+  const jangkau = LF_Dunia_jangkauanPeta();
+  const toX = (wx) => ((wx + jangkau) / (jangkau * 2)) * w;
+  const toY = (wz) => ((wz + jangkau) / (jangkau * 2)) * h;
 
   // Latar rumput Lembah Balok
-  mmCtx.fillStyle = '#2d4d2a';
+  mmCtx.fillStyle = jangkau > WORLD_HALF ? '#1d2b3a' : '#2d4d2a';
   mmCtx.fillRect(0, 0, w, h);
+  mmCtx.fillStyle = '#2d4d2a';
+  mmCtx.fillRect(toX(-WORLD_HALF), toY(-WORLD_HALF), toX(WORLD_HALF) - toX(-WORLD_HALF), toY(WORLD_HALF) - toY(-WORLD_HALF));
+  LF_Dunia_gambarPeta(mmCtx, toX, toY);
 
   // Bingkai tebing luar
   mmCtx.strokeStyle = '#5f687a';
