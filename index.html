@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/style.css?v=20261224i" />
   <link rel="stylesheet" href="css/cerita.css?v=20261224i" />
   <link rel="stylesheet" href="css/video-intro.css?v=20261224i" />
-  <link rel="stylesheet" href="css/transisi.css?v=20261224i" />
+  <link rel="stylesheet" href="css/transisi.css?v=20261224j" />
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -142,12 +142,21 @@
   </div>
 
   <!-- Layar perpindahan wilayah -->
+  <aside id="lf-jurnal-kartu" hidden role="status">
+    <strong id="lf-jurnal-judul"></strong>
+    <p id="lf-jurnal-lore"></p>
+    <p id="lf-jurnal-isi"></p>
+    <button type="button" class="voxel-btn secondary" id="lf-jurnal-tutup">Tutup</button>
+  </aside>
   <div id="lf-transisi" hidden role="status" aria-live="polite">
     <div class="lf-transisi-isi">
       <div class="lf-transisi-label">MENUJU</div>
       <h2 id="lf-transisi-nama"></h2>
+      <div id="lf-transisi-babak" class="lf-transisi-label"></div>
       <p id="lf-transisi-lore"></p>
+      <p id="lf-transisi-catatan"></p>
       <div class="lf-transisi-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <button type="button" class="voxel-btn secondary" id="lf-transisi-lewati">Lewati (Esc)</button>
       <div id="lf-transisi-galat" role="alert" hidden>
         <p id="lf-transisi-pesan"></p>
         <button type="button" class="voxel-btn accent" id="lf-transisi-ulang">Coba Lagi</button>
@@ -248,8 +257,9 @@
   <script src="js/cerita/intro.js?v=20261224i"></script>
   <script src="js/sistem/video-intro.js?v=20261224i"></script>
   <script src="js/sistem/optimasi.js?v=20261224i"></script>
-  <script src="js/sistem/transisi.js?v=20261224i"></script>
+  <script src="js/sistem/transisi.js?v=20261224j"></script>
   <script src="js/dunia/wilayah-loader.js?v=20261224i"></script>
+  <script src="js/sistem/transisi-naskah.js?v=20261224j"></script>
   <script src="js/main.js?v=20261224i"></script>
 </body>
 </html>

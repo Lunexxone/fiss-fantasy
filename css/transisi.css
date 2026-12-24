@@ -19,3 +19,14 @@
 #lf-transisi.gagal .lf-transisi-bar { visibility: hidden; }
 #lf-transisi-galat button { margin: 4px; }
 @media (prefers-reduced-motion: reduce) { .lf-transisi-bar i { animation: none; } }
+
+#lf-transisi-catatan { max-width: 420px; min-height: 3em; margin: 0 auto 20px; font-size: 14px; line-height: 1.6; font-style: italic; }
+#lf-transisi-lewati { margin-top: 24px; }
+#lf-jurnal-kartu {
+  position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 34;
+  width: min(420px, calc(100vw - 24px)); padding: 12px 16px; text-align: center;
+  color: #f4ead5; background: #121a24; border: 3px solid var(--accent); box-shadow: 4px 4px 0 #000;
+  font-size: 13px; line-height: 1.5;
+}
+#lf-jurnal-kartu[hidden] { display: none; }
+#lf-jurnal-kartu p { margin: 6px 0; }
