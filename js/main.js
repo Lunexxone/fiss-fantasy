@@ -115,6 +115,8 @@ function animate(now) {
       player.st = Math.min(player.maxSt, player.st + 34 * dt);
     }
 
+    const LF_px = player.x, LF_pz = player.z; // posisi sebelum bergerak
+
     // Putar kamera dengan panah kiri/kanan
     if (keys.has('arrowleft')) camYaw += 2.4 * dt;
     if (keys.has('arrowright')) camYaw -= 2.4 * dt;
@@ -160,6 +162,7 @@ function animate(now) {
     player.vx *= Math.pow(0.05, dt);
     player.vz *= Math.pow(0.05, dt);
     resolveCollisions(player, 0.52);
+    LF_Dunia_batasiGerak(LF_px, LF_pz);
 
     // Animasi anggota tubuh Raka dengan blend jalan <-> napas diam
     const u = player.mesh.userData;
@@ -223,6 +226,8 @@ function animate(now) {
 
   updateRunes(dt);
   LF_Dunia_update(dt);
+  LF_Dunia_jembatanMisi();
+  LF_Dunia_updateWilayah(dt);
   LF_Karakter_update(dt);
   LF_Cerita_update(dt);
 

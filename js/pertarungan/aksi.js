@@ -145,7 +145,15 @@ function killEnemy(e) {
   } else if (e.type === 'shooter') {
     spawnDrop(e.x, e.z, 'core', 1);
     spawnDrop(e.x - 0.35, e.z, 'ember', 1);
+  } else if (e.miniboss) {
+    document.getElementById('boss-bar-wrap').classList.remove('show');
+    enemies.filter(m => m.minion).forEach(killEnemy);
+    spawnDrop(e.x, e.z, 'iron', 2);
+    spawnDrop(e.x + 0.4, e.z, 'ember', 2);
+    LF_Dunia_kalahkan(e);
+    toast(`${e.miniboss.nama} dikalahkan!`);
   } else if (e.type === 'boss') {
+    LF_Dunia_kalahkan(e);
     document.getElementById('boss-bar-wrap').classList.remove('show');
     Story.bossDefeated = true;
     enemies.filter(m => m.minion).forEach(killEnemy);

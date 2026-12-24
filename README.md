@@ -20,6 +20,11 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 24 Desember 2026: Wilayah terkunci dan mini-boss
+- Tiga wilayah: Hutan Timur, Reruntuhan Barat, Altar Utara, dengan gerbang yang terbuka sesuai misi (`js/dunia/wilayah.js`).
+- Mini-boss baru di Hutan Timur dan Reruntuhan Barat; Golem Anomali tetap di Altar Utara.
+- `js/dunia/wilayah-jembatan.js` sementara, sampai `js/cerita/` mengirim event sendiri.
+
 ### 24 Desember 2026: Kamera dengan mouse
 - Klik layar game untuk mengunci mouse, lalu gerakkan mouse untuk memutar kamera (kiri/kanan dan naik/turun). Klik berikutnya menebas, Esc melepas mouse.
 - Mouse otomatis dilepas saat dialog atau menu terbuka.

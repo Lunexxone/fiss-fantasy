@@ -9,7 +9,7 @@ function updateEnemies(dt) {
     const nz = dz / dist;
 
     // Musuh biasa diam sampai Raka mendekat atau ia diserang
-    if (e.type !== 'boss' && !e.aggro) {
+    if ((e.type !== 'boss' || e.miniboss) && !e.aggro) {
       if (dist > 12 && e.hp >= e.maxHp) continue;
       e.aggro = true;
     }
