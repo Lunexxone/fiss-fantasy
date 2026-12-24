@@ -3,6 +3,7 @@
 function spawnEnemy(type, x, z) {
   const mesh = buildEnemyVoxel(type);
   mesh.position.set(x, 0, z);
+  LF_Optimasi_karakter(mesh);
   scene.add(mesh);
 
   const hpEl = document.createElement('div');

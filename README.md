@@ -20,6 +20,15 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 24 Desember 2026: Optimasi agar lebih ringan
+- Balok dunia yang diam digabung (`js/sistem/optimasi.js`) sehingga perintah gambar berkurang sekitar separuh.
+- Tiga lampu api unggun diganti satu lampu yang mengikuti api terdekat.
+- Mode hemat otomatis (HP / perangkat lemah): resolusi dan bayangan lebih ringan, tanpa antialias dan bump map, pohon tidak bergoyang, garis tepi NPC/musuh disembunyikan, kunang-kunang separuh.
+- Resolusi turun otomatis kalau frame lambat.
+- Partikel memakai ulang material; HUD dan minimap tidak ditulis ulang tiap frame.
+- Video intro dikompres (8,4 MB → 6,2 MB).
+- Balok dunia baru yang bergerak harus didaftarkan di `LF_Optimasi_dinamis()`.
+
 ### 24 Desember 2026: Video intro
 - "Mulai Petualangan" memutar `assets/video/intro.mp4` sebelum prolog. Lewati (tombol, Esc, Space) sekaligus melewati prolog.
 - Kalau autoplay bersuara diblokir, video diputar tanpa suara dengan tombol "Mulai & Nyalakan Suara". Kalau video gagal dimuat, langsung ke prolog.

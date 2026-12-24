@@ -18,11 +18,18 @@ function spawnTelegraph(x, z, w, d, life = 0.65, color = 0xff2e3b) {
   telegraphs.push({ mesh: m, life, maxLife: life });
 }
 
+// Material partikel dipakai ulang per warna
+const particleMats = new Map();
+function getParticleMat(color) {
+  if (!particleMats.has(color)) particleMats.set(color, new THREE.MeshLambertMaterial({ color }));
+  return particleMats.get(color);
+}
+
 function spawnVoxelBurst(x, y, z, color, count = 10, speed = 5.5, size = 0.22) {
   for (let i = 0; i < count; i++) {
     const m = new THREE.Mesh(
       getBoxGeo(size, size, size),
-      new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.6 })
+      getParticleMat(color)
     );
     m.position.set(x + (Math.random() - 0.5) * 0.4, y + Math.random() * 0.4, z + (Math.random() - 0.5) * 0.4);
     m.castShadow = false;

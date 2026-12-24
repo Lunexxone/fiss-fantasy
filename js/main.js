@@ -1,7 +1,9 @@
 'use strict';
 
 // === 9. Game Loop ===
+const LF_awalDunia = scene.children.length;
 buildWorld();
+LF_Optimasi_dunia(scene.children.slice(LF_awalDunia));
 syncWeaponVisual();
 Story.updateHUD();
 updateHUD();
@@ -76,6 +78,8 @@ function animate(now) {
     }
   });
   if (emberTimer > 0.18) emberTimer = 0;
+
+  LF_Optimasi_frame(now);
 
   // Hit-stop freeze frames
   if (hitStop > 0) {
@@ -308,7 +312,6 @@ function animate(now) {
     pt.mesh.scale.setScalar(s);
     if (pt.life <= 0) {
       scene.remove(pt.mesh);
-      pt.mesh.material.dispose();
       particles.splice(i, 1);
     }
   }
@@ -367,7 +370,7 @@ function animate(now) {
   renderer.render(scene, camera);
 
   // Mini-map live update
-  if (typeof drawMinimap === 'function' && gameState === 'playing') {
+  if (typeof drawMinimap === 'function' && gameState === 'playing' && LF_fps.frame % 6 === 0) {
     drawMinimap();
   }
 

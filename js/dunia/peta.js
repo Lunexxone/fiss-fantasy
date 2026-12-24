@@ -22,7 +22,7 @@ scene.add(hemiLight);
 const sunLight = new THREE.DirectionalLight(0xfff1cc, 1.15);
 sunLight.position.set(28, 44, 24);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.mapSize.set(LF_HEMAT ? 1024 : 2048, LF_HEMAT ? 1024 : 2048);
 sunLight.shadow.camera.near = 2;
 sunLight.shadow.camera.far = 135;
 const sc = 44;

@@ -27,13 +27,18 @@ function updateHUD() {
   if (qpBtn) qpBtn.classList.toggle('empty', player.inv.potion <= 0);
 
   const invStrip = document.getElementById('inv-strip');
-  invStrip.innerHTML = `
+  const invHtml = `
     <span class="inv-chip" title="Kayu"><span class="swatch" style="background:#9c6a3c"></span>${player.inv.wood}</span>
     <span class="inv-chip" title="Balok Besi"><span class="swatch" style="background:#c2cbd9"></span>${player.inv.iron}</span>
     <span class="inv-chip" title="Inti Bara"><span class="swatch" style="background:#ff7b29"></span>${player.inv.ember}</span>
     <span class="inv-chip" title="Balok Inti"><span class="swatch" style="background:#58e6ff"></span>${player.inv.core}</span>
     <span class="inv-chip" title="Ransum (Api Unggun)"><span class="swatch" style="background:#eb9d3d"></span>Ransum ${player.inv.ration}</span>
   `;
+  // Hanya tulis ulang DOM kalau isinya berubah
+  if (invStrip.dataset.isi !== invHtml) {
+    invStrip.dataset.isi = invHtml;
+    invStrip.innerHTML = invHtml;
+  }
 }
 
 // Live Minimap Renderer

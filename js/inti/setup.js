@@ -2,11 +2,15 @@
 
 // === 1. Setup Three.js & Kamera Over-the-Shoulder ===
 const canvas = document.getElementById('game-canvas');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// Mode hemat untuk HP / perangkat dengan spesifikasi rendah
+const LF_HEMAT = window.matchMedia('(pointer: coarse)').matches
+  || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !LF_HEMAT, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LF_HEMAT ? 1.25 : 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false; // diatur di js/sistem/optimasi.js
 renderer.toneMappingExposure = 1.0; // warna dipakai apa adanya (tanpa koreksi sRGB yang membuat pucat)
 
 const scene = new THREE.Scene();
