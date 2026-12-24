@@ -339,18 +339,17 @@ document.getElementById('btn-mute').onclick = (e) => {
 };
 document.getElementById('btn-respawn').onclick = () => {
   document.getElementById('end-modal').classList.remove('show');
-  if (Story.bossDefeated) {
+  if (Story.bossDefeated && player.hp > 0) {
     gameState = 'playing';
     return;
   }
   player.hp = player.maxHp;
   player.st = player.maxSt;
-  player.x = 0;
-  player.z = 10.2;
+  const wilayah = LF_Dunia_bangkit();
   player.invuln = 1.5;
   gameState = 'playing';
   updateHUD();
-  toast('Bangkit di Api Unggun Kamp!');
+  toast(wilayah.area ? `Bangkit di gerbang ${wilayah.nama}.` : 'Bangkit di Api Unggun Kamp!');
 };
 document.getElementById('btn-restart-all').onclick = () => {
   try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
@@ -376,6 +375,8 @@ function usePotion() {
 
 function getNearestInteractable() {
   if (nearAltar()) return { type: 'altar', obj: null, label: '[E] Nyalakan Altar Bos' };
+  const dunia = LF_Dunia_interaksi();
+  if (dunia) return dunia;
   for (const n of npcs) {
     if (Math.hypot(n.x - player.x, n.z - player.z) < 2.8) {
       return { type: 'npc', obj: n, label: `[E] Bicara dengan ${n.name}` };
@@ -394,6 +395,7 @@ function tryInteract() {
   if (!target) return;
   if (target.type === 'npc') interactNPC(target.obj);
   else if (target.type === 'altar') activateAltar();
+  else if (target.type === 'lf_dunia') target.aksi();
   else restAtCampfire(target.obj);
 }
 

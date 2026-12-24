@@ -20,6 +20,13 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 24 Desember 2026: Gerbang wilayah dan Altar Mini-Boss
+- Wilayah berantai: Lembah Balok → Reruntuhan Jauh → Altar Bos Kuno (lewat Reruntuhan). Pulau Selatan tetap terbuka setelah Golem kalah.
+- Gerbang tersegel punya palang merah; setelah misi utama selesai jembatan dan portal hijau aktif.
+- Mini-boss hanya bisa dipanggil di altar Altar Bos Kuno (tombol E). Summon di Lembah dan pulau lain dihapus, pulau Altar Timur diganti.
+- Tiap pulau punya musuh, suasana cahaya, dan titik bangkit sendiri.
+- Perbaikan: bangkit setelah Golem kalah tidak lagi dengan HP 0.
+
 ### 24 Desember 2026: Wilayah baru di luar lembah
 - Sekat di dalam lembah dihapus; lembah bisa dijelajahi bebas.
 - Tiga pulau baru dengan mini-boss. Jembatannya muncul setelah misi utama selesai: Reruntuhan Jauh (barat), Altar Timur (timur), Pulau Selatan (selatan).

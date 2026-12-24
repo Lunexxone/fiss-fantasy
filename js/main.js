@@ -226,7 +226,7 @@ function animate(now) {
 
   updateRunes(dt);
   LF_Dunia_update(dt);
-  LF_Dunia_updateWilayah(dt);
+  LF_Dunia_updateWilayah();
   LF_Karakter_update(dt);
   LF_Cerita_update(dt);
 

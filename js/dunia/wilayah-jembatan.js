@@ -8,17 +8,17 @@ function LF_Dunia_jembatanMisi() {
     LF_Dunia_kalah.clear();
     try { localStorage.removeItem(LF_Dunia_KUNCI_KALAH); } catch (_) {}
   }
-  const kirim = (nama, detail) => window.dispatchEvent(new CustomEvent(nama, { detail }));
-  // Syarat tiap wilayah = satu misi utama
-  const syarat = {
-    region_1_hutan: Story.chapter >= 2,                                        // hanya mini-boss-nya
-    region_2_reruntuhan: Story.chapter >= 2,                                   // Bersihkan Hutan Timur
-    region_3_altar: Story.chapter >= 3 || Story.questId === 'activate_altar',  // tiga rune terkumpul
-    region_4_selatan: Story.bossDefeated                                       // Golem dikalahkan
-  };
-  LF_Dunia_WILAYAH.forEach(w => {
-    if (!syarat[w.id]) return;
-    if (!LF_Dunia_terbuka.has(w.id)) kirim('lf:region_unlocked', { regionId: w.id });
-    if (!LF_Dunia_siapSummon.has(w.id)) kirim('lf:miniboss_summon_ready', { regionId: w.id, spawnPointId: w.summon.id });
+  // Tiap baris = satu main quest yang membuka satu wilayah
+  [
+    [Story.chapter >= 2, 'kill_rushers', 'region_1_hutan', 'region_2_reruntuhan', 'gate_hutan_reruntuhan'],
+    [Story.chapter >= 3 || Story.questId === 'activate_altar', 'collect_runes', 'region_2_reruntuhan', 'region_3_altar_bos', 'gate_reruntuhan_altar'],
+    [Story.bossDefeated, 'defeat_boss', 'region_1_hutan', 'region_4_selatan', 'gate_hutan_selatan']
+  ].forEach(([selesai, questId, completedRegionId, unlockedRegionId, gateId]) => {
+    if (!selesai || LF_Dunia_terbuka.has(unlockedRegionId)) return;
+    LF_Dunia_kirim('lf:main_quest_completed', { questId, completedRegionId, unlockedRegionId });
+    LF_Dunia_kirim('lf:region_unlocked', { regionId: unlockedRegionId, gateId, altarRegionId: LF_Dunia_ALTAR.regionId });
   });
+  if (LF_Dunia_terbuka.has(LF_Dunia_ALTAR.regionId) && !LF_Dunia_siapSummon.has(LF_Dunia_ALTAR.id)) {
+    LF_Dunia_kirim('lf:altar_summon_ready', { regionId: LF_Dunia_ALTAR.regionId, altarId: LF_Dunia_ALTAR.id });
+  }
 }

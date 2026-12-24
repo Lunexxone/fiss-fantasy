@@ -32,6 +32,7 @@ sunLight.shadow.camera.top = sc;
 sunLight.shadow.camera.bottom = -sc;
 sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
+scene.add(sunLight.target);
 
 const rimLight = new THREE.DirectionalLight(0x88bfff, 0.34);
 rimLight.position.set(-24, 16, -26);
@@ -71,17 +72,21 @@ function setChapterLighting(chapter) {
 
 function updateLighting(dt) {
   const k = Math.min(1, dt * 1.4);
-  scene.background.lerp(new THREE.Color(targetMood.bg), k);
-  scene.fog.color.lerp(new THREE.Color(targetMood.fog), k);
-  hemiLight.color.lerp(new THREE.Color(targetMood.hemiSky), k);
-  hemiLight.groundColor.lerp(new THREE.Color(targetMood.hemiGnd), k);
-  hemiLight.intensity += (targetMood.hemiInt - hemiLight.intensity) * k;
-  sunLight.color.lerp(new THREE.Color(targetMood.sunCol), k);
-  sunLight.intensity += (targetMood.sunInt - sunLight.intensity) * k;
-  sunLight.position.lerp(new THREE.Vector3(...targetMood.sunPos), k);
-  rimLight.color.lerp(new THREE.Color(targetMood.rimCol), k);
-  rimLight.intensity += (targetMood.rimInt - rimLight.intensity) * k;
-  altarLight.intensity += (targetMood.altarInt - altarLight.intensity) * k;
+  const m = LF_Dunia_suasana() || targetMood;
+  const [px, pz] = LF_Dunia_pusatCahaya();
+  scene.background.lerp(new THREE.Color(m.bg), k);
+  scene.fog.color.lerp(new THREE.Color(m.fog), k);
+  hemiLight.color.lerp(new THREE.Color(m.hemiSky), k);
+  hemiLight.groundColor.lerp(new THREE.Color(m.hemiGnd), k);
+  hemiLight.intensity += (m.hemiInt - hemiLight.intensity) * k;
+  sunLight.color.lerp(new THREE.Color(m.sunCol), k);
+  sunLight.intensity += (m.sunInt - sunLight.intensity) * k;
+  // Matahari ikut pindah supaya bayangan tetap ada di wilayah aktif
+  sunLight.target.position.set(px, 0, pz);
+  sunLight.position.lerp(new THREE.Vector3(m.sunPos[0] + px, m.sunPos[1], m.sunPos[2] + pz), k);
+  rimLight.color.lerp(new THREE.Color(m.rimCol), k);
+  rimLight.intensity += (m.rimInt - rimLight.intensity) * k;
+  altarLight.intensity += (m.altarInt - altarLight.intensity) * k;
 }
 
 function buildWorld() {
