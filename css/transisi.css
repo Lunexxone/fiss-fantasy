@@ -1,0 +1,21 @@
+/* Layar perpindahan wilayah: di atas HUD (<=30), di bawah modal (40) */
+#lf-transisi {
+  position: fixed; inset: 0; z-index: 35; display: grid; place-items: center; padding: 24px;
+  text-align: center; color: #f4ead5; opacity: 0; transition: opacity 0.35s ease;
+  background: repeating-conic-gradient(#121a24 0 25%, #0f151e 0 50%) 0 0 / 48px 48px;
+}
+#lf-transisi[hidden], #lf-transisi [hidden] { display: none; }
+#lf-transisi.tampil { opacity: 1; }
+.lf-transisi-label { font-size: 12px; letter-spacing: 6px; opacity: 0.65; }
+#lf-transisi-nama { margin: 8px 0; font-size: clamp(26px, 7vw, 46px); color: var(--accent); text-shadow: 3px 3px 0 #000; text-transform: uppercase; }
+#lf-transisi-lore { max-width: 420px; margin: 0 auto 22px; font-size: 14px; line-height: 1.6; }
+.lf-transisi-bar { display: flex; justify-content: center; gap: 8px; }
+.lf-transisi-bar i { width: 14px; height: 14px; background: var(--accent); box-shadow: 3px 3px 0 #000; animation: lf-transisi-loncat 0.9s steps(3) infinite; }
+.lf-transisi-bar i:nth-child(2) { animation-delay: 0.12s; }
+.lf-transisi-bar i:nth-child(3) { animation-delay: 0.24s; }
+.lf-transisi-bar i:nth-child(4) { animation-delay: 0.36s; }
+.lf-transisi-bar i:nth-child(5) { animation-delay: 0.48s; }
+@keyframes lf-transisi-loncat { 50% { transform: translateY(-10px); opacity: 0.35; } }
+#lf-transisi.gagal .lf-transisi-bar { visibility: hidden; }
+#lf-transisi-galat button { margin: 4px; }
+@media (prefers-reduced-motion: reduce) { .lf-transisi-bar i { animation: none; } }

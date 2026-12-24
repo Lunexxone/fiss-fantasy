@@ -214,6 +214,7 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   SFX.unlock();
+  if (LF_Transisi_aktif()) return;
 
   if (k === 'escape') {
     toggleModal('craft-modal', false);
@@ -288,7 +289,7 @@ canvas.addEventListener('pointermove', (e) => {
   canvas.addEventListener(t, (e) => { if (e.pointerId === lookId) lookId = null; }));
 
 canvas.addEventListener('mousedown', (e) => {
-  if (e.button !== 0) return;
+  if (e.button !== 0 || LF_Transisi_aktif()) return;
   SFX.unlock();
   if (gameState !== 'playing' || Dialogue.active || modalOpen()) return;
   // Klik pertama hanya mengunci mouse; klik berikutnya menebas

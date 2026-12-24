@@ -7,9 +7,10 @@
   <title>LEMBAH FANTASY: Gema Anomali — Voxel Action-Adventure Survival</title>
   <meta name="description" content="Game petualangan survival 3D isometrik bergaya Voxel Art dengan fokus cerita, dialog bercabang, crafting ringan, dan pertarungan taktis." />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=20261224h" />
-  <link rel="stylesheet" href="css/cerita.css?v=20261224h" />
-  <link rel="stylesheet" href="css/video-intro.css?v=20261224h" />
+  <link rel="stylesheet" href="css/style.css?v=20261224i" />
+  <link rel="stylesheet" href="css/cerita.css?v=20261224i" />
+  <link rel="stylesheet" href="css/video-intro.css?v=20261224i" />
+  <link rel="stylesheet" href="css/transisi.css?v=20261224i" />
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -140,6 +141,21 @@
     </div>
   </div>
 
+  <!-- Layar perpindahan wilayah -->
+  <div id="lf-transisi" hidden role="status" aria-live="polite">
+    <div class="lf-transisi-isi">
+      <div class="lf-transisi-label">MENUJU</div>
+      <h2 id="lf-transisi-nama"></h2>
+      <p id="lf-transisi-lore"></p>
+      <div class="lf-transisi-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="lf-transisi-galat" role="alert" hidden>
+        <p id="lf-transisi-pesan"></p>
+        <button type="button" class="voxel-btn accent" id="lf-transisi-ulang">Coba Lagi</button>
+        <button type="button" class="voxel-btn secondary" id="lf-transisi-kembali">Kembali</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Video intro (sebelum intro_wake) -->
   <div id="lf-videointro" hidden>
     <video id="lf-videointro-video" playsinline preload="none"></video>
@@ -203,35 +219,37 @@
   <script>
     if (typeof THREE === 'undefined') document.body.innerHTML = '<p style="padding:40px;color:#fff">Gagal memuat Three.js. Periksa koneksi internet.</p>';
   </script>
-  <script src="js/inti/setup.js?v=20261224h"></script>
-  <script src="js/inti/audio.js?v=20261224h"></script>
-  <script src="js/inti/tekstur.js?v=20261224h"></script>
-  <script src="js/inti/voxel.js?v=20261224h"></script>
-  <script src="js/karakter/model.js?v=20261224h"></script>
-  <script src="js/dunia/objek.js?v=20261224h"></script>
-  <script src="js/dunia/peta.js?v=20261224h"></script>
-  <script src="js/dunia/wilayah.js?v=20261224h"></script>
-  <script src="js/dunia/wilayah-jembatan.js?v=20261224h"></script>
-  <script src="js/cerita/dialog.js?v=20261224h"></script>
-  <script src="js/karakter/npc.js?v=20261224h"></script>
-  <script src="js/cerita/misi.js?v=20261224h"></script>
-  <script src="js/karakter/pemain.js?v=20261224h"></script>
-  <script src="js/pertarungan/efek.js?v=20261224h"></script>
-  <script src="js/karakter/musuh.js?v=20261224h"></script>
-  <script src="js/cerita/babak.js?v=20261224h"></script>
-  <script src="js/cerita/raka.js?v=20261224h"></script>
-  <script src="js/cerita/rune.js?v=20261224h"></script>
-  <script src="js/pertarungan/aksi.js?v=20261224h"></script>
-  <script src="js/karakter/musuh-ai.js?v=20261224h"></script>
-  <script src="js/sistem/simpan-crafting.js?v=20261224h"></script>
-  <script src="js/sistem/ui-input.js?v=20261224h"></script>
-  <script src="js/sistem/sentuh.js?v=20261224h"></script>
-  <script src="js/sistem/lobby.js?v=20261224h"></script>
-  <script src="js/karakter/intro-karakter.js?v=20261224h"></script>
-  <script src="js/dunia/intro-dunia.js?v=20261224h"></script>
-  <script src="js/cerita/intro.js?v=20261224h"></script>
-  <script src="js/sistem/video-intro.js?v=20261224h"></script>
-  <script src="js/sistem/optimasi.js?v=20261224h"></script>
-  <script src="js/main.js?v=20261224h"></script>
+  <script src="js/inti/setup.js?v=20261224i"></script>
+  <script src="js/inti/audio.js?v=20261224i"></script>
+  <script src="js/inti/tekstur.js?v=20261224i"></script>
+  <script src="js/inti/voxel.js?v=20261224i"></script>
+  <script src="js/karakter/model.js?v=20261224i"></script>
+  <script src="js/dunia/objek.js?v=20261224i"></script>
+  <script src="js/dunia/peta.js?v=20261224i"></script>
+  <script src="js/dunia/wilayah.js?v=20261224i"></script>
+  <script src="js/dunia/wilayah-jembatan.js?v=20261224i"></script>
+  <script src="js/cerita/dialog.js?v=20261224i"></script>
+  <script src="js/karakter/npc.js?v=20261224i"></script>
+  <script src="js/cerita/misi.js?v=20261224i"></script>
+  <script src="js/karakter/pemain.js?v=20261224i"></script>
+  <script src="js/pertarungan/efek.js?v=20261224i"></script>
+  <script src="js/karakter/musuh.js?v=20261224i"></script>
+  <script src="js/cerita/babak.js?v=20261224i"></script>
+  <script src="js/cerita/raka.js?v=20261224i"></script>
+  <script src="js/cerita/rune.js?v=20261224i"></script>
+  <script src="js/pertarungan/aksi.js?v=20261224i"></script>
+  <script src="js/karakter/musuh-ai.js?v=20261224i"></script>
+  <script src="js/sistem/simpan-crafting.js?v=20261224i"></script>
+  <script src="js/sistem/ui-input.js?v=20261224i"></script>
+  <script src="js/sistem/sentuh.js?v=20261224i"></script>
+  <script src="js/sistem/lobby.js?v=20261224i"></script>
+  <script src="js/karakter/intro-karakter.js?v=20261224i"></script>
+  <script src="js/dunia/intro-dunia.js?v=20261224i"></script>
+  <script src="js/cerita/intro.js?v=20261224i"></script>
+  <script src="js/sistem/video-intro.js?v=20261224i"></script>
+  <script src="js/sistem/optimasi.js?v=20261224i"></script>
+  <script src="js/sistem/transisi.js?v=20261224i"></script>
+  <script src="js/dunia/wilayah-loader.js?v=20261224i"></script>
+  <script src="js/main.js?v=20261224i"></script>
 </body>
 </html>

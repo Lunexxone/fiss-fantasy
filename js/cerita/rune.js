@@ -12,6 +12,7 @@ let altarBusy = false;
 
 function makeRuneMesh(color) {
   const g = new THREE.Group();
+  g.userData.lfWilayah = 'region_1_hutan'; // dilepas loader saat pemain pergi
   const core = makeVoxel(0.55, 0.55, 0.55, color, 0, 0, 0, { emissive: color, emissiveIntensity: 1.1, edges: true, castShadow: false });
   core.rotation.set(Math.PI / 4, 0, Math.PI / 4);
   g.add(core);

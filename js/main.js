@@ -1,10 +1,12 @@
 'use strict';
 
 // === 9. Game Loop ===
-const LF_awalDunia = scene.children.length;
-buildWorld();
-LF_Dunia_bangunPulau();
-LF_Optimasi_dunia(scene.children.slice(LF_awalDunia));
+try {
+  LF_Dunia_muat(LF_Dunia_WILAYAH[0].id);
+} catch (err) {
+  console.error('[LF_Dunia] gagal memuat dunia awal', err);
+  LF_Transisi_gagal('Dunia gagal dimuat.', false).then(() => location.reload());
+}
 syncWeaponVisual();
 Story.updateHUD();
 updateHUD();
@@ -82,6 +84,9 @@ function animate(now) {
 
   LF_Optimasi_frame(now);
   LF_Mouse_frame();
+
+  // Selama pindah wilayah simulasi dijeda
+  if (LF_Transisi_aktif()) return;
 
   // Hit-stop freeze frames
   if (hitStop > 0) {
@@ -385,7 +390,7 @@ function animate(now) {
     const p = projectToScreen(npc.x, 2.25, npc.z);
     el.style.left = `${p.x}px`;
     el.style.top = `${p.y}px`;
-    el.style.display = p.visible && !Dialogue.active ? 'block' : 'none';
+    el.style.display = p.visible && !Dialogue.active && npc.mesh.parent ? 'block' : 'none';
   });
 
   enemies.forEach(e => {

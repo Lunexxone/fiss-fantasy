@@ -49,7 +49,7 @@ function aimForTouch() {
 function bindBtn(id, fn, repeat = false) {
   const el = document.getElementById(id);
   let timer = null;
-  const run = () => { if (gameState === 'playing' && !LF_Karakter_terkunci()) fn(); };
+  const run = () => { if (gameState === 'playing' && !LF_Transisi_aktif() && !LF_Karakter_terkunci()) fn(); };
   el.addEventListener('pointerdown', (e) => {
     SFX.unlock();
     e.preventDefault();
@@ -67,7 +67,7 @@ bindBtn('tb-potion', usePotion);
 
 // Sembunyikan kontrol saat dialog, menu, atau layar judul; ubah label tombol E
 (function syncTouchUI() {
-  const hidden = gameState !== 'playing' || Dialogue.active || modalOpen();
+  const hidden = gameState !== 'playing' || Dialogue.active || modalOpen() || LF_Transisi_aktif();
   touchUI.classList.toggle('off', hidden);
   if (!hidden) {
     const t = getNearestInteractable();

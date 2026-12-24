@@ -116,6 +116,7 @@ function LF_Optimasi_frame(now) {
     const d = gameState === 'title' ? Math.hypot(cf.x, cf.z - 8) : Math.hypot(cf.x - camTarget.x, cf.z - camTarget.z);
     if (d < jarak) { jarak = d; dekat = cf; }
   });
+  if (!dekat) { LF_lampuApi.intensity = 0; return; } // wilayah tanpa api unggun
   LF_lampuApi.position.set(dekat.x, 1.6, dekat.z);
   LF_lampuApi.intensity = dekat.mesh.userData.light.intensity;
 }

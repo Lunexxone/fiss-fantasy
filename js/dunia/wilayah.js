@@ -38,12 +38,17 @@ LF_Dunia_WILAYAH.slice(1).forEach(w => {
 // x,z: posisi gerbang. sumbu: arah jalan. dek: ujung jembatan sepanjang sumbu.
 const LF_Dunia_GERBANG = [
   { id: 'gate_hutan_reruntuhan', dari: 'region_1_hutan', ke: 'region_2_reruntuhan',
-    x: -34, z: 4, sumbu: 'x', dek: [-45, -35], jalur: { minX: -48, maxX: -29, minZ: 1, maxZ: 7 } },
+    x: -34, z: 4, jalur: { minX: -48, maxX: -29, minZ: 1, maxZ: 7 },
+    ujung: { region_1_hutan: { x: -34, z: 4, luar: [-1, 0] }, region_2_reruntuhan: { x: -44.5, z: 4, luar: [1, 0] } } },
   { id: 'gate_reruntuhan_altar', dari: 'region_2_reruntuhan', ke: 'region_3_altar_bos',
-    x: -62, z: -16, sumbu: 'z', dek: [-44, -14], jalur: { minX: -65, maxX: -59, minZ: -48, maxZ: -10 } },
+    x: -62, z: -16, jalur: { minX: -65, maxX: -59, minZ: -48, maxZ: -10 },
+    ujung: { region_2_reruntuhan: { x: -62, z: -14.5, luar: [0, -1] }, region_3_altar_bos: { x: -62, z: -43.5, luar: [0, 1] } } },
   { id: 'gate_hutan_selatan', dari: 'region_1_hutan', ke: 'region_4_selatan',
-    x: 0, z: 34, sumbu: 'z', dek: [35, 45], jalur: { minX: -3, maxX: 3, minZ: 29, maxZ: 48 } }
+    x: 0, z: 34, jalur: { minX: -3, maxX: 3, minZ: 29, maxZ: 48 },
+    ujung: { region_1_hutan: { x: 0, z: 34, luar: [0, 1] }, region_4_selatan: { x: 0, z: 44.5, luar: [0, -1] } } }
 ];
+// Titik tiba: 5.5 unit ke arah dalam dari gerbang
+const LF_Dunia_titikTiba = (u) => ({ x: u.x - u.luar[0] * 5.5, z: u.z - u.luar[1] * 5.5 });
 
 // Satu-satunya titik summon mini-boss
 const LF_Dunia_ALTAR = {
@@ -63,7 +68,7 @@ const LF_Dunia_kirim = (nama, detail) => window.dispatchEvent(new CustomEvent(na
 const LF_Dunia_cari = (id) => LF_Dunia_WILAYAH.find(w => w.id === id);
 const LF_Dunia_didalam = (k, x, z, r = 0) => x >= k.minX + r && x <= k.maxX - r && z >= k.minZ + r && z <= k.maxZ - r;
 const LF_Dunia_gerbangBuka = (g) => LF_Dunia_terbuka.has(g.dari) && LF_Dunia_terbuka.has(g.ke);
-// Di atas jembatan (bukan lembah, bukan pulau) wilayah aktif tidak berubah
+// Hanya untuk posisi dari save lama: menebak wilayah dari koordinat
 function LF_Dunia_wilayahDari(x, z) {
   const pulau = LF_Dunia_WILAYAH.find(w => w.area && LF_Dunia_didalam(w.area, x, z));
   if (pulau) return pulau;
@@ -76,12 +81,20 @@ const LF_Dunia_aktif = () => (gameState === 'title' ? null : LF_Dunia_cari(LF_Du
 const LF_Dunia_suasana = () => (LF_Dunia_aktif() || {}).suasana || null;
 const LF_Dunia_pusatCahaya = () => (LF_Dunia_aktif() || LF_Dunia_WILAYAH[0]).pusat;
 
-// Batas jalan: lembah + jembatan dan pulau yang sudah terbuka (dipakai resolveCollisions)
+// Batas jalan: hanya wilayah aktif + mulut gerbangnya yang terbuka (dipakai resolveCollisions)
 function LF_Dunia_jagaBatas(ent, radius) {
+  if (!LF_Dunia_wilayahKini && gameState === 'playing') return; // posisi save belum dipetakan ke wilayah
+  const w = LF_Dunia_cari(LF_Dunia_wilayahKini) || LF_Dunia_WILAYAH[0];
   const tepi = WORLD_HALF - 1;
-  const kotak = [{ minX: -tepi, maxX: tepi, minZ: -tepi, maxZ: tepi }];
-  LF_Dunia_WILAYAH.forEach(w => { if (w.area && LF_Dunia_terbuka.has(w.id)) kotak.push(w.area); });
-  LF_Dunia_GERBANG.forEach(g => { if (LF_Dunia_gerbangBuka(g)) kotak.push(g.jalur); });
+  const kotak = [w.area || { minX: -tepi, maxX: tepi, minZ: -tepi, maxZ: tepi }];
+  LF_Dunia_GERBANG.forEach(g => {
+    const u = g.ujung[w.id];
+    if (!u || !LF_Dunia_gerbangBuka(g)) return;
+    const t = LF_Dunia_titikTiba(u), ax = u.luar[0] !== 0;
+    const ux = u.x + u.luar[0], uz = u.z + u.luar[1];
+    kotak.push({ minX: ax ? Math.min(t.x, ux) : u.x - 3, maxX: ax ? Math.max(t.x, ux) : u.x + 3,
+      minZ: ax ? u.z - 3 : Math.min(t.z, uz), maxZ: ax ? u.z + 3 : Math.max(t.z, uz) });
+  });
   if (kotak.some(k => LF_Dunia_didalam(k, ent.x, ent.z, radius))) return;
   let dekat = null, jarak = Infinity;
   kotak.forEach(k => {
@@ -93,9 +106,9 @@ function LF_Dunia_jagaBatas(ent, radius) {
   [ent.x, ent.z] = dekat;
 }
 
-// --- Pulau dan altar (dibangun sebelum optimasi supaya baloknya ikut digabung) ---
-function LF_Dunia_bangunPulau() {
-  LF_Dunia_WILAYAH.filter(w => w.area).forEach(w => {
+// --- Pulau dan altar (dipanggil loader, satu wilayah saja) ---
+function LF_Dunia_bangunPulau(wil) {
+  [wil].forEach(w => {
     const [x, z] = w.pusat;
     scene.add(makeVoxel(36, 0.9, 36, 0xffffff, x, -0.45, z, { tex: 'grass', texRepeat: [9, 9], castShadow: false }));
     scene.add(makeVoxel(36.4, 3, 36.4, 0xffffff, x, -2.4, z, { tex: 'dirt', texRepeat: [9, 1], castShadow: false }));
@@ -110,6 +123,7 @@ function LF_Dunia_bangunPulau() {
     });
   });
 
+  if (wil.id !== LF_Dunia_ALTAR.regionId) return;
   // Altar Mini-Boss: panggung berundak dengan empat obor kristal
   const { x, z } = LF_Dunia_ALTAR;
   scene.add(makeVoxel(9, 0.12, 9, 0xffffff, x, 0.08, z, { tex: 'altar', texRepeat: [3, 3], castShadow: false, edges: true }));
@@ -121,8 +135,11 @@ function LF_Dunia_bangunPulau() {
   });
 }
 
-// --- Aura altar, jembatan, dan gerbang (tanpa lampu tambahan) ---
-const LF_Dunia_aura = (() => {
+// --- Aura altar dan gerbang (dibangun ulang tiap wilayah dimuat, tidak digabung) ---
+let LF_Dunia_aura = null;
+let LF_Dunia_penanda = {};
+
+function LF_Dunia_bangunAura() {
   const aura = new THREE.Group();
   const mat = new THREE.MeshBasicMaterial({ color: 0xc77dff, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide });
   const cincin = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.5, 4), mat);
@@ -134,59 +151,60 @@ const LF_Dunia_aura = (() => {
   aura.position.set(LF_Dunia_ALTAR.x, 0, LF_Dunia_ALTAR.z);
   aura.visible = false;
   scene.add(aura);
-  return aura;
-})();
+  LF_Dunia_aura = aura;
+}
 
-const LF_Dunia_penanda = {};
-LF_Dunia_GERBANG.forEach(g => {
-  const ax = g.sumbu === 'x';
-  // jauh = posisi sepanjang jalan, samping = geseran dari tengah jalan
-  const titik = (jauh, samping) => ax ? [jauh, g.z + samping] : [g.x + samping, jauh];
-  const balok = (induk, panjang, tinggi, lebar, warna, jauh, samping, y, opsi) => {
-    const [x, z] = titik(jauh, samping);
-    induk.add(makeVoxel(ax ? panjang : lebar, tinggi, ax ? lebar : panjang, warna, x, y, z, opsi));
-  };
-  const posisi = ax ? g.x : g.z;
-  const tengah = (g.dek[0] + g.dek[1]) / 2, panjang = g.dek[1] - g.dek[0];
+function LF_Dunia_bangunGerbang(regionId) {
+  LF_Dunia_GERBANG.forEach(g => {
+    const u = g.ujung[regionId];
+    if (!u) return;
+    const [lx, lz] = u.luar, ax = lx !== 0;
+    // maju = ke arah luar wilayah, samping = geseran dari tengah jalan
+    const titik = (maju, samping) => ax ? [u.x + lx * maju, u.z + samping] : [u.x + samping, u.z + lz * maju];
+    const balok = (induk, panjang, tinggi, lebar, warna, maju, samping, y, opsi) => {
+      const [x, z] = titik(maju, samping);
+      induk.add(makeVoxel(ax ? panjang : lebar, tinggi, ax ? lebar : panjang, warna, x, y, z, opsi));
+    };
 
-  // Jembatan dan portal: hanya tampil saat terbuka
-  const jalan = new THREE.Group();
-  balok(jalan, panjang, 0.5, 6, 0xffffff, tengah, 0, -0.22, { tex: 'path', castShadow: false, edges: true });
-  [-3, 3].forEach(s => balok(jalan, panjang, 0.5, 0.35, 0x8a6a4a, tengah, s, 0.25, { tex: 'crate', castShadow: false }));
-  const portal = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 4),
-    new THREE.MeshBasicMaterial({ color: 0x47e08e, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
-  portal.position.set(g.x, 2.1, g.z);
-  portal.rotation.y = ax ? Math.PI / 2 : 0;
-  jalan.add(portal);
+    // Mulut jembatan dan portal: hanya tampil saat terbuka
+    const jalan = new THREE.Group();
+    balok(jalan, 7, 0.5, 6, 0xffffff, 2.5, 0, -0.22, { tex: 'path', castShadow: false, edges: true });
+    [-3, 3].forEach(s => balok(jalan, 7, 0.5, 0.35, 0x8a6a4a, 2.5, s, 0.25, { tex: 'crate', castShadow: false }));
+    const portal = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 4),
+      new THREE.MeshBasicMaterial({ color: 0x47e08e, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }));
+    portal.position.set(u.x, 2.1, u.z);
+    portal.rotation.y = ax ? Math.PI / 2 : 0;
+    jalan.add(portal);
 
-  // Segel: palang kayu dan bilah merah
-  const segel = new THREE.Group();
-  [0.5, 1.3, 2.1].forEach(y => balok(segel, 0.5, 0.45, 8, 0x8a4b32, posisi, 0, y, { tex: 'crate', edges: true }));
-  balok(segel, 0.2, 0.25, 8, 0xff3b4e, posisi, 0, 3, { emissive: 0xff3b4e, emissiveIntensity: 1, castShadow: false });
+    // Segel: palang kayu dan bilah merah
+    const segel = new THREE.Group();
+    [0.5, 1.3, 2.1].forEach(y => balok(segel, 0.5, 0.45, 8, 0x8a4b32, 0, 0, y, { tex: 'crate', edges: true }));
+    balok(segel, 0.2, 0.25, 8, 0xff3b4e, 0, 0, 3, { emissive: 0xff3b4e, emissiveIntensity: 1, castShadow: false });
 
-  const matTiang = new THREE.MeshBasicMaterial();
-  [-4.2, 4.2].forEach(s => {
-    const [x, z] = titik(posisi, s);
-    const t = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.6, 0.7), matTiang);
-    t.position.set(x, 2.3, z);
-    scene.add(t);
+    const matTiang = new THREE.MeshBasicMaterial();
+    [-4.2, 4.2].forEach(s => {
+      const [x, z] = titik(0, s);
+      const t = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.6, 0.7), matTiang);
+      t.position.set(x, 2.3, z);
+      scene.add(t);
+    });
+
+    scene.add(jalan, segel);
+    LF_Dunia_penanda[g.id] = { jalan, segel, matTiang };
   });
-
-  scene.add(jalan, segel);
-  LF_Dunia_penanda[g.id] = { jalan, segel, matTiang };
-});
+  LF_Dunia_segarkanGerbang();
+}
 
 function LF_Dunia_segarkanGerbang() {
   LF_Dunia_GERBANG.forEach(g => {
     const buka = LF_Dunia_gerbangBuka(g);
     const p = LF_Dunia_penanda[g.id];
+    if (!p) return; // gerbang di wilayah yang tidak dimuat
     p.jalan.visible = buka;
     p.segel.visible = !buka;
     p.matTiang.color.setHex(buka ? 0x47e08e : 0xff3b4e);
   });
 }
-LF_Dunia_segarkanGerbang();
-
 // Minimap: skala melebar setelah ada wilayah baru yang terbuka
 const LF_Dunia_jangkauanPeta = () => (LF_Dunia_terbuka.size > 1 ? 82 : WORLD_HALF);
 
@@ -237,6 +255,13 @@ function LF_Dunia_cobaGerbang(g) {
   if (!unlocked) toast(`🔒 Gerbang ke ${LF_Dunia_cari(g.ke).nama} masih tersegel. Selesaikan misi utama.`);
 }
 
+// Gerbang milik wilayah aktif yang berada dalam jarak r dari pemain
+const LF_Dunia_gerbangDekat = (r) => LF_Dunia_GERBANG.find(g => {
+  const u = g.ujung[LF_Dunia_wilayahKini];
+  return u && Math.hypot(player.x - u.x, player.z - u.z) < r;
+});
+const LF_Dunia_seberang = (g) => (LF_Dunia_wilayahKini === g.ke ? g.dari : g.ke);
+
 const LF_Dunia_bossHidup = () => enemies.some(e => e.miniboss);
 const LF_Dunia_bisaPanggil = () =>
   LF_Dunia_wilayahKini === LF_Dunia_ALTAR.regionId && LF_Dunia_terbuka.has(LF_Dunia_ALTAR.regionId) &&
@@ -260,10 +285,11 @@ function LF_Dunia_panggilBoss() {
 
 // Untuk tombol E / tombol interaksi layar sentuh (js/sistem/ui-input.js)
 function LF_Dunia_interaksi() {
-  const g = LF_Dunia_GERBANG.find(x => Math.hypot(player.x - x.x, player.z - x.z) < 4);
+  const g = LF_Dunia_gerbangDekat(4);
   if (g) {
-    const label = LF_Dunia_gerbangBuka(g) ? '[E] Gerbang terbuka: jalan terus' : '[E] Periksa segel gerbang';
-    return { type: 'lf_dunia', label, aksi: () => LF_Dunia_cobaGerbang(g) };
+    const buka = LF_Dunia_gerbangBuka(g);
+    const label = buka ? `[E] Menuju ${LF_Dunia_cari(LF_Dunia_seberang(g)).nama}` : '[E] Periksa segel gerbang';
+    return { type: 'lf_dunia', label, aksi: () => (buka ? LF_Dunia_pindah(LF_Dunia_seberang(g), { gerbang: g }) : LF_Dunia_cobaGerbang(g)) };
   }
   const a = LF_Dunia_ALTAR;
   if (Math.hypot(player.x - a.x, player.z - a.z) >= 5 || LF_Dunia_bossHidup() || LF_Dunia_kalah.has(a.boss.id)) return null;
@@ -279,33 +305,30 @@ function LF_Dunia_hapusMusuh(syarat) {
     if (!syarat(e)) continue;
     enemies.splice(i, 1);
     scene.remove(e.mesh);
+    if (e.mesh.userData.bodyMat) e.mesh.userData.bodyMat.dispose();
     e.hpEl.remove();
   }
 }
 
-function LF_Dunia_masukWilayah(w) {
-  const lama = LF_Dunia_wilayahKini;
-  LF_Dunia_wilayahKini = w.id;
-  // Musuh pulau (termasuk mini-boss dan panggilannya) tidak ikut pindah
-  LF_Dunia_hapusMusuh(e => (e.wilayah && e.wilayah !== w.id) || (e.minion && lama === LF_Dunia_ALTAR.regionId));
-  if (w.area && !enemies.some(e => e.wilayah === w.id)) {
-    const [x, z] = w.pusat;
-    w.musuh.forEach(([tipe, jumlah]) => {
-      const sebelum = enemies.length;
-      spawnGroup(tipe, jumlah, { minX: x - 11, maxX: x + 11, minZ: z - 11, maxZ: z + 11 });
-      enemies.slice(sebelum).forEach(e => { e.wilayah = w.id; });
-    });
-  }
-  LF_Dunia_kirim('lf:region_entered', { regionId: w.id });
+// Musuh pulau dibuat baru setiap kali wilayahnya dimuat
+function LF_Dunia_spawnMusuh(w) {
+  if (!w.area) return;
+  const [x, z] = w.pusat;
+  w.musuh.forEach(([tipe, jumlah]) => {
+    const sebelum = enemies.length;
+    spawnGroup(tipe, jumlah, { minX: x - 11, maxX: x + 11, minZ: z - 11, maxZ: z + 11 });
+    enemies.slice(sebelum).forEach(e => { e.wilayah = w.id; });
+  });
 }
 
 // --- Dipanggil dari js/sistem/ui-input.js saat bangkit ---
 function LF_Dunia_bangkit() {
   const w = LF_Dunia_cari(LF_Dunia_wilayahKini) || LF_Dunia_WILAYAH[0];
   LF_Dunia_hapusMusuh(e => e.wilayah || (e.minion && w.area));
-  LF_Dunia_wilayahKini = null;
   player.x = w.spawn.x;
   player.z = w.spawn.z;
+  LF_Dunia_spawnMusuh(w);
+  LF_Dunia_kirim('lf:region_entered', { regionId: w.id });
   return w;
 }
 
@@ -320,16 +343,31 @@ function LF_Dunia_kalahkan(e) {
 
 // --- Dipanggil dari js/main.js ---
 function LF_Dunia_updateWilayah() {
-  LF_Dunia_aura.visible = LF_Dunia_siapSummon.has(LF_Dunia_ALTAR.id) && !LF_Dunia_kalah.has(LF_Dunia_ALTAR.boss.id);
-  LF_Dunia_aura.rotation.y = performance.now() * 0.002;
-  if (gameState !== 'playing') return;
+  if (LF_Dunia_aura) {
+    LF_Dunia_aura.visible = LF_Dunia_siapSummon.has(LF_Dunia_ALTAR.id) && !LF_Dunia_kalah.has(LF_Dunia_ALTAR.boss.id);
+    LF_Dunia_aura.rotation.y = performance.now() * 0.002;
+  }
+  if (gameState !== 'playing' || LF_Transisi_aktif()) return;
 
-  const kini = LF_Dunia_wilayahDari(player.x, player.z);
-  if (kini.id !== LF_Dunia_wilayahKini) LF_Dunia_masukWilayah(kini);
+  // Frame pertama main: posisi dari save bisa berada di wilayah lain
+  if (!LF_Dunia_wilayahKini) {
+    const tujuan = LF_Dunia_wilayahDari(player.x, player.z);
+    if (tujuan.id !== LF_Dunia_dimuat) { LF_Dunia_pindah(tujuan.id, { posisi: { x: player.x, z: player.z } }); return; }
+    LF_Dunia_wilayahKini = tujuan.id;
+    LF_Dunia_kirim('lf:region_entered', { regionId: tujuan.id });
+  }
+
+  // Melangkah masuk portal terbuka = pindah wilayah
+  const pintu = LF_Dunia_gerbangDekat(2.2);
+  if (pintu && LF_Dunia_gerbangBuka(pintu) && !Dialogue.active && !modalOpen()) {
+    LF_Dunia_pindah(LF_Dunia_seberang(pintu), { gerbang: pintu });
+    return;
+  }
 
   // Sinyal sekali tiap kali mendekati gerbang
   LF_Dunia_GERBANG.forEach(g => {
-    const dekat = Math.hypot(player.x - g.x, player.z - g.z) < 4;
+    const u = g.ujung[LF_Dunia_wilayahKini];
+    const dekat = !!u && Math.hypot(player.x - u.x, player.z - u.z) < 4;
     if (dekat && !LF_Dunia_dekatGerbang.has(g.id)) { LF_Dunia_dekatGerbang.add(g.id); LF_Dunia_cobaGerbang(g); }
     else if (!dekat) LF_Dunia_dekatGerbang.delete(g.id);
   });
