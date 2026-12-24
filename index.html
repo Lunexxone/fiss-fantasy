@@ -9,6 +9,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="stylesheet" href="css/style.css?v=20261224a" />
   <link rel="stylesheet" href="css/cerita.css?v=20261224a" />
+  <link rel="stylesheet" href="css/video-intro.css?v=20261224b" />
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -139,6 +140,17 @@
     </div>
   </div>
 
+  <!-- Video intro (sebelum intro_wake) -->
+  <div id="lf-videointro" hidden>
+    <video id="lf-videointro-video" playsinline preload="none"></video>
+    <div id="lf-videointro-caption" aria-live="polite"></div>
+    <div class="lf-videointro-tombol">
+      <button type="button" class="voxel-btn accent" id="lf-videointro-suara" hidden>Mulai &amp; Nyalakan Suara</button>
+      <button type="button" class="voxel-btn secondary" id="lf-videointro-cc" hidden>Teks: ON</button>
+      <button type="button" class="voxel-btn secondary" id="lf-videointro-lewati">Lewati ▶▶</button>
+    </div>
+  </div>
+
   <!-- Pengaturan -->
   <div id="settings-modal" class="modal-backdrop">
     <div class="modal-card voxel-panel interactive">
@@ -210,12 +222,13 @@
   <script src="js/pertarungan/aksi.js?v=20261224a"></script>
   <script src="js/karakter/musuh-ai.js?v=20261224a"></script>
   <script src="js/sistem/simpan-crafting.js?v=20261224a"></script>
-  <script src="js/sistem/ui-input.js?v=20261224a"></script>
+  <script src="js/sistem/ui-input.js?v=20261224b"></script>
   <script src="js/sistem/sentuh.js?v=20261224a"></script>
   <script src="js/sistem/lobby.js?v=20261224a"></script>
   <script src="js/karakter/intro-karakter.js?v=20261224a"></script>
   <script src="js/dunia/intro-dunia.js?v=20261224a"></script>
   <script src="js/cerita/intro.js?v=20261224a"></script>
+  <script src="js/sistem/video-intro.js?v=20261224b"></script>
   <script src="js/main.js?v=20261224a"></script>
 </body>
 </html>

@@ -20,6 +20,12 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 24 Desember 2026: Video intro
+- "Mulai Petualangan" memutar `assets/video/intro.mp4` sebelum prolog. Lewati (tombol, Esc, Space) sekaligus melewati prolog.
+- Kalau autoplay bersuara diblokir, video diputar tanpa suara dengan tombol "Mulai & Nyalakan Suara". Kalau video gagal dimuat, langsung ke prolog.
+- Teks opsional: isi `LF_VideoIntro_CAPTION` di `js/sistem/video-intro.js`.
+- File baru: `css/video-intro.css`, `js/sistem/video-intro.js`, `assets/video/intro.mp4`.
+
 ### 24 Desember 2026: Prolog
 - Permainan baru: bangun di api unggun, sapaan Raka Tua, misi jurnal "Bara yang Belum Padam", lalu jelajah bebas. Bisa dilewati (Esc).
 - Indikator E / Bicara di atas Raka Tua dan kamera menghadapnya saat bicara.

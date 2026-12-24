@@ -265,11 +265,14 @@ canvas.addEventListener('mousedown', (e) => {
 // Buttons
 document.getElementById('btn-start').onclick = () => {
   SFX.unlock();
-  SFX.chime();
   document.getElementById('title-screen').style.display = 'none';
-  gameState = 'playing';
-  showChapterBanner('BABAK 1', 'ASAP DI LEMBAH');
-  LF_Cerita_Intro.mulai();
+  // gameState tetap 'title' selama video, jadi dunia belum berjalan
+  LF_VideoIntro_putar(() => {
+    SFX.chime();
+    gameState = 'playing';
+    showChapterBanner('BABAK 1', 'ASAP DI LEMBAH');
+    LF_Cerita_Intro.mulai();
+  });
 };
 
 const btnCont = document.getElementById('btn-continue');
