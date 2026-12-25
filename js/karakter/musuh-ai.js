@@ -236,7 +236,7 @@ function updateEnemies(dt) {
     if (e.state !== 'telegraph') {
       e.mesh.position.x += (e.x - e.mesh.position.x) * Math.min(1, dt * 18);
       e.mesh.position.z += (e.z - e.mesh.position.z) * Math.min(1, dt * 18);
-      e.mesh.position.y = 0;
+      e.mesh.position.y = LF_Dunia_tinggiTanah(e.x, e.z);
     }
     e.mesh.rotation.y = e.rotY;
   }

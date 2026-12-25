@@ -10,7 +10,17 @@ function resolveCollisions(ent, radius = 0.52) {
     const dz = ent.z - cz;
     const distSq = dx * dx + dz * dz;
     if (distSq < radius * radius) {
-      const dist = Math.sqrt(distSq) || 0.001;
+      if (distSq === 0) {
+        // Titik tengah sudah di dalam balok: keluarkan lewat sisi terdekat
+        const sisi = [ent.x - c.minX, c.maxX - ent.x, ent.z - c.minZ, c.maxZ - ent.z];
+        const i = sisi.indexOf(Math.min(...sisi));
+        if (i === 0) ent.x = c.minX - radius;
+        else if (i === 1) ent.x = c.maxX + radius;
+        else if (i === 2) ent.z = c.minZ - radius;
+        else ent.z = c.maxZ + radius;
+        continue;
+      }
+      const dist = Math.sqrt(distSq);
       const push = radius - dist;
       ent.x += (dx / dist) * push;
       ent.z += (dz / dist) * push;

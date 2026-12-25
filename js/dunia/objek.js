@@ -170,6 +170,7 @@ function buildBorderForest() {
   ];
   const meshes = layers.map(([w, h, , col]) => {
     const m = new THREE.InstancedMesh(getBoxGeo(w, h, w), new THREE.MeshStandardMaterial({ color: col, flatShading: true, roughness: 0.85 }), spots.length);
+    m.frustumCulled = false;
     m.receiveShadow = true;
     scene.add(m);
     return m;

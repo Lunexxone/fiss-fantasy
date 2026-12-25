@@ -20,6 +20,11 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 25 Desember 2026: Perbaikan tembus blok dan pijakan
+- Raka, musuh, drop, proyektil, dan kamera sekarang mengikuti tinggi pijakan (tangga, jembatan, arena).
+- Lantai dan jalan wilayah jauh tidak lagi menghilang saat kamera diputar.
+- Dodge tidak lagi menembus balok; pintu Gerbang Sumpah dan sisi tangga sekarang padat.
+
 ### 24 Desember 2026: Gerbang wilayah dan Altar Mini-Boss
 - Wilayah berantai: Lembah Balok → Reruntuhan Jauh → Altar Bos Kuno (lewat Reruntuhan). Pulau Selatan tetap terbuka setelah Golem kalah.
 - Gerbang tersegel punya palang merah; setelah misi utama selesai jembatan dan portal hijau aktif.

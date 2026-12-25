@@ -35,6 +35,7 @@ function LF_Dunia_buatBatcher() {
       opacity: opsi.opacity !== undefined ? opsi.opacity : 1
     });
     const mesh = new THREE.InstancedMesh(getBoxGeo(1, 1, 1), mat, ember.length);
+    mesh.frustumCulled = false; // r128 memakai batas balok di titik nol, terrain jauh ikut hilang
     mesh.castShadow = opsi.castShadow !== false;
     mesh.receiveShadow = opsi.receiveShadow !== false;
     const dummy = new THREE.Object3D();

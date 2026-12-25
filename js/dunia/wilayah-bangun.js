@@ -472,6 +472,9 @@ function LF_Dunia_bangunGerbangSumpah(w) {
   scene.add(LF_Dunia_bangunGerbangSumpahModel(x, 2.8, z - 10.5, 0));
   addBoxCollider(x - 3.1, z - 10.5, 2.4, 2.4);
   addBoxCollider(x + 3.1, z - 10.5, 2.4, 2.4);
+  addBoxCollider(x, z - 10.7, 4.0, 1.6); // daun pintu tertutup
+  addBoxCollider(x - 6.35, z + 5.2, 0.3, 6.6); // sisi kiri tangga
+  addBoxCollider(x + 6.35, z + 5.2, 0.3, 6.6); // sisi kanan tangga
 
   // 3 pilar soket rune tersusun rapi & terlihat jelas dari tangga
   const rCount = typeof Story !== 'undefined' && Story.runes ? Story.runes.length : 3;

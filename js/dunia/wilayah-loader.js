@@ -106,7 +106,8 @@ function LF_Dunia_tempatkan(x, z, arah) {
   Object.assign(player, { x, z, vx: 0, vz: 0, moveX: 0, moveZ: 0, dodgeTimer: 0, attackTimer: 0, animBlend: 0 });
   player.invuln = Math.max(player.invuln, 1.2);
   if (arah !== undefined) { player.rotY = player.targetRotY = camYaw = arah; }
-  player.mesh.position.set(x, 0, z);
+  player.y = LF_Dunia_tinggiTanah(x, z);
+  player.mesh.position.set(x, player.y, z);
   player.mesh.visible = true;
   camTarget.set(x, 0, z);
 }

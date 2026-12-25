@@ -14,6 +14,7 @@ updateHUD();
 let lastTime = performance.now();
 let emberTimer = 0;
 
+let camTinggi = 0; // kamera ikut naik-turun bersama pijakan
 function easeOutCubic(x) {
   return 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
 }
@@ -147,6 +148,7 @@ function animate(now) {
     if (keys.has('arrowleft')) camYaw += 2.4 * dt;
     if (keys.has('arrowright')) camYaw -= 2.4 * dt;
 
+    const awalX = player.x, awalZ = player.z;
     const mv = LF_Karakter_terkunci() ? { x: 0, z: 0, len: 0, mag: 0 } : getMoveInputVector();
     if (player.dodgeTimer > 0) {
       player.dodgeTimer -= dt;
@@ -187,7 +189,15 @@ function animate(now) {
     player.z += player.vz * dt;
     player.vx *= Math.pow(0.05, dt);
     player.vz *= Math.pow(0.05, dt);
-    resolveCollisions(player, 0.52);
+    const tujuanX = player.x, tujuanZ = player.z;
+    const langkah = Math.max(1, Math.ceil(Math.hypot(tujuanX - awalX, tujuanZ - awalZ) / 0.2));
+    player.x = awalX; player.z = awalZ;
+    for (let i = 0; i < langkah; i++) {
+      player.x += (tujuanX - awalX) / langkah;
+      player.z += (tujuanZ - awalZ) / langkah;
+      resolveCollisions(player, 0.52);
+    }
+    player.y = LF_Dunia_tinggiTanah(player.x, player.z);
 
     // Animasi anggota tubuh Raka dengan blend jalan <-> napas diam
     const u = player.mesh.userData;
@@ -217,7 +227,8 @@ function animate(now) {
     u.armL.rotation.x = swing * 0.4 - breath * 0.04;
 
     // Lompatan halus saat dodge roll & kedip i-frame
-    const targetY = player.dodgeTimer > 0 ? Math.sin((player.dodgeTimer / 0.22) * Math.PI) * 0.36 : 0;
+    const lompat = player.dodgeTimer > 0 ? Math.sin((player.dodgeTimer / 0.22) * Math.PI) * 0.36 : 0;
+    const targetY = player.y + lompat;
     const targetTilt = player.dodgeTimer > 0 ? 0.52 : b * 0.08;
     player.mesh.position.x = player.x;
     player.mesh.position.z = player.z;
@@ -261,7 +272,7 @@ function animate(now) {
     p.life -= dt;
     p.x += p.vx * dt;
     p.z += p.vz * dt;
-    p.mesh.position.set(p.x, 0.85, p.z);
+    p.mesh.position.set(p.x, LF_Dunia_tinggiTanah(p.x, p.z) + 0.85, p.z);
     p.mesh.rotation.y += dt * 7;
 
     const dPlayer = Math.hypot(p.x - player.x, p.z - player.z);
@@ -283,7 +294,7 @@ function animate(now) {
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i];
     d.age += dt;
-    d.mesh.position.y = 0.48 + Math.sin(d.age * 4) * 0.13;
+    d.mesh.position.y = LF_Dunia_tinggiTanah(d.x, d.z) + 0.48 + Math.sin(d.age * 4) * 0.13;
     d.mesh.rotation.y += dt * 2.4;
     const dist = Math.hypot(d.x - player.x, d.z - player.z);
     if (dist < 3.0 && gameState === 'playing') {
@@ -363,6 +374,7 @@ function animate(now) {
   const cut = camFocusOverride.active;
   const desiredTarget = cut ? camFocusOverride.pos : new THREE.Vector3(player.x, 0, player.z);
   camTarget.lerp(desiredTarget, 1 - Math.exp(-(cut ? 5 : 14) * dt));
+  camTinggi += ((cut ? 0 : player.y || 0) - camTinggi) * (1 - Math.exp(-6 * dt));
   const k = 1 - Math.exp(-5.2 * dt);
   camDist += ((cut ? camFocusOverride.zoom * 0.65 : CAM.dist) - camDist) * k;
   camShoulder += ((cut ? 0 : CAM.shoulder) - camShoulder) * k;
@@ -380,7 +392,7 @@ function animate(now) {
   const rx = -fz, rz = fx;                            // kanan
   camera.position.set(
     camTarget.x - fx * camDist + rx * (camShoulder + sx),
-    CAM.height + (camDist - CAM.dist) * 0.45 + (cut ? 0 : camPitch) + sy,
+    CAM.height + (camDist - CAM.dist) * 0.45 + (cut ? 0 : camPitch) + sy + camTinggi,
     camTarget.z - fz * camDist + rz * (camShoulder + sx)
   );
   // Kamera tidak boleh masuk ke dalam hutan pembatas
@@ -393,7 +405,7 @@ function animate(now) {
   const ahead = cut ? 0 : CAM.lookAhead;
   camera.lookAt(
     camTarget.x + fx * ahead + rx * camShoulder,
-    CAM.lookHeight,
+    CAM.lookHeight + camTinggi,
     camTarget.z + fz * ahead + rz * camShoulder
   );
   mouseWorld.set(player.x + fx * 3, 0, player.z + fz * 3); // serangan ke arah kamera
