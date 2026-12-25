@@ -14,7 +14,10 @@ const LF_Dunia_daftarIsi = () => [colliders, breakables, campfires, clouds, crys
 const LF_Dunia_ingatan = (id) => LF_Dunia_simpanan[id] ||
   (LF_Dunia_simpanan[id] = { musuh: [], drop: [], aktor: [], peti: new Set() });
 
-npcs.forEach(n => { n.mesh.userData.lfWilayah = 'region_1_hutan'; });
+npcs.forEach(n => { n.mesh.userData.lfWilayah = 'region_1_bara'; });
+
+// js/cerita/rune.js masih menandai rune dengan id lama
+const LF_Dunia_idAktor = (o) => (o.userData.lfWilayah === 'region_1_hutan' ? 'region_1_bara' : o.userData.lfWilayah);
 
 // Buang geometri dan material khusus. Material/tekstur cache tetap dipakai bersama.
 function LF_Dunia_buang(objek) {
@@ -45,7 +48,7 @@ function LF_Dunia_bongkar() {
   ingat.drop = drops.splice(0);
   ingat.drop.forEach(d => scene.remove(d.mesh));
   // NPC dan rune: dilepas, bukan dibuang (statusnya dipakai cerita)
-  ingat.aktor = scene.children.filter(o => o.userData.lfWilayah === id);
+  ingat.aktor = scene.children.filter(o => LF_Dunia_idAktor(o) === id);
   ingat.aktor.forEach(o => scene.remove(o));
 
   const w = LF_Dunia_cari(id);
@@ -77,6 +80,7 @@ function LF_Dunia_muat(id) {
     if (window.LF_Dunia_ujiGagal === id) throw new Error('Simulasi gagal muat');
     if (w.area) LF_Dunia_bangunPulau(w);
     else { buildWorld(); LF_Dunia_hiasHutanBara(); }
+    LF_Dunia_bangunLandmark(w);
     LF_Dunia_catatPijakan(baru()); // sebelum balok digabung, agar tiap balok masih utuh
     LF_Optimasi_dunia(baru());
     if (LF_Dunia_altarDi(id)) LF_Dunia_bangunAura(id);

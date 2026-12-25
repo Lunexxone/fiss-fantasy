@@ -19,6 +19,12 @@ Buka `index.html`. Tidak perlu build.
 
 ## Riwayat Update
 
+### 26 Desember 2026: Dunia 4 wilayah
+- Peta memakai ID cerita `region_1_bara` sampai `region_4_altar`, dengan gerbang G1-G3 yang dibuka oleh `js/cerita/reboot.js`.
+- Titik mini-boss: Penjaga Lembah (wilayah 2) dan Gema Retak (wilayah 3). Wilayah 4 tanpa boss tempur.
+- Landmark baru di `js/dunia/wilayah-landmark.js`. Jurang Abu, Hutan Kristal, dan Gerbang Sumpah dihapus.
+- `wilayah-jembatan.js` kini hanya berisi fungsi kosong. Jangan dihapus: `main.js` memanggilnya dan `reboot.js` menimpanya.
+
 ### 26 Desember 2026: Reboot cerita Fragmentasi Ingatan
 - 4 wilayah cerita (`js/cerita/naskah.js`, `js/cerita/reboot.js`), 3 segel, 2 akhir. Teks masih draf.
 - `wilayah-jembatan.js` dinonaktifkan dari `reboot.js`; aman dihapus oleh Tim Dunia.

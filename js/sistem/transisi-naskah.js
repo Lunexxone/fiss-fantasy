@@ -29,10 +29,7 @@ function LF_Transisi_tandai(id) {
 
 function LF_Transisi_kondisi(id) {
   const a = typeof LF_Dunia_altarDi === 'function' ? LF_Dunia_altarDi(id) : null;
-  if (id === LF_Dunia_ALTAR.regionId) {
-    if (Story.runes.length < 3 && Story.chapter < 3) return 'rune_incomplete';
-    if (LF_Dunia_siapSummon.has(LF_Dunia_ALTAR.id) && !LF_Dunia_kalah.has(LF_Dunia_ALTAR.boss.id)) return 'summon_ready';
-  } else if (a && LF_Dunia_siapSummon.has(a.id) && !LF_Dunia_kalah.has(a.boss.id)) {
+  if (a && LF_Dunia_siapSummon.has(a.id) && !LF_Dunia_kalah.has(a.boss.id)) {
     return 'kembali';
   }
   return LF_Transisi_dikunjungi.has(id) ? 'kembali' : 'first_enter';
@@ -76,7 +73,7 @@ document.addEventListener('click', (e) => {
 
 // Wilayah awal tidak lewat layar transisi: sapa saat pemain pertama kali bebas bergerak
 const LF_Transisi_sapaAwal = setInterval(() => {
-  const id = 'region_1_hutan';
+  const id = 'region_1_bara';
   if (LF_Transisi_dikunjungi.has(id)) return clearInterval(LF_Transisi_sapaAwal);
   if (gameState !== 'playing' || LF_Dunia_wilayahKini !== id || Dialogue.active ||
       LF_Transisi_aktif() || LF_Karakter_terkunci()) return;

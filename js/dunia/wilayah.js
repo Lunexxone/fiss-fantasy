@@ -1,18 +1,18 @@
 'use strict';
 
-// === Logika 7 wilayah berantai, gerbang tersegel/terbuka, & 3 Altar (Mini-Boss I, II, Bos Utama) ===
+// === Logika 4 wilayah berantai, gerbang tersegel/terbuka, & 3 titik summon (Mini-Boss I, II, Bos Utama) ===
 // Data wilayah, gerbang, dan altar berada di js/dunia/wilayah-data.js.
-// Builder diorama 7 wilayah berada di js/dunia/wilayah-bangun.js.
+// Builder diorama 4 wilayah berada di js/dunia/wilayah-bangun.js.
 // Terima: lf:main_quest_completed {questId, completedRegionId, unlockedRegionId}
 //         lf:region_unlocked {regionId, gateId, altarRegionId}
-//         lf:altar_summon_ready {regionId, altarId}
+//         lf:miniboss_summon_ready {regionId, spawnPointId}
 // Kirim:  lf:region_entered {regionId}, lf:gate_interact_attempt {fromRegionId, toRegionId, unlocked},
 //         lf:miniboss_defeated {regionId, bossId}
 
 // Titik tiba: 5.5 unit ke arah dalam dari gerbang
 const LF_Dunia_titikTiba = (u) => ({ x: u.x - u.luar[0] * 5.5, z: u.z - u.luar[1] * 5.5 });
 
-const LF_Dunia_KUNCI_KALAH = 'lf_dunia_miniboss_v1';
+const LF_Dunia_KUNCI_KALAH = 'lf_dunia_miniboss_v2';
 const LF_Dunia_terbuka = new Set(LF_Dunia_WILAYAH.filter(w => w.terbukaAwal).map(w => w.id));
 const LF_Dunia_siapSummon = new Set();
 const LF_Dunia_kalah = new Set();
@@ -39,7 +39,7 @@ const LF_Dunia_suasana = () => {
   const w = LF_Dunia_aktif();
   if (!w) return null;
   if (w.suasana) return w.suasana;
-  if (w.id === 'region_1_hutan' && typeof currentMood !== 'undefined' && currentMood <= 1 && w.suasanaDiorama) {
+  if (w.id === 'region_1_bara' && typeof currentMood !== 'undefined' && currentMood <= 1 && w.suasanaDiorama) {
     return w.suasanaDiorama;
   }
   return null;
@@ -68,30 +68,16 @@ function LF_Dunia_tinggiTerasKabut(dx, dz) {
 
 // Area air/jurang terlarang untuk spawn musuh
 function LF_Dunia_posisiTidakAman(x, z) {
-  const id = LF_Dunia_wilayahKini || 'region_1_hutan';
+  const id = LF_Dunia_wilayahKini || 'region_1_bara';
   const w = LF_Dunia_cari(id);
   if (!w) return false;
-  if (id === 'region_1_hutan') return x > 10.5 && x < 26.5 && z > 12.5 && z < 24.5;
+  if (id === 'region_1_bara') return x > 10.5 && x < 26.5 && z > 12.5 && z < 24.5;
   const dx = x - w.pusat[0];
   const dz = z - w.pusat[1];
-  if (id === 'region_2_lembah_kabut') {
+  if (id === 'region_2_sunyi') {
     const onB1 = Math.abs(dx - 1.5) <= 2.6 && Math.abs(dz - 4.0) <= 1.4;
     const onB2 = Math.abs(dx + 1.2) <= 2.4 && Math.abs(dz + 2.6) <= 1.2;
     return LF_Dunia_sungaiKabut(dx, dz) && !onB1 && !onB2;
-  }
-  if (id === 'region_4_jurang_abu') {
-    const onMainBridge = Math.abs(dx) <= 5.6 && Math.abs(dz) <= 2.2;
-    const onNorthPath = Math.abs(dx) <= 2.6 && dz <= -1.8 && dz >= -18;
-    return Math.abs(dx) < 5.0 && !onMainBridge && !onNorthPath;
-  }
-  if (id === 'region_5_hutan_kristal') {
-    const onRiver = Math.abs(dz - 5.0) < 2.2 && Math.abs(dx) > 3.0;
-    const onB1 = Math.abs(dx + 7.5) <= 1.3 && Math.abs(dz - 5.0) <= 2.4;
-    const onB2 = Math.abs(dx - 7.5) <= 1.3 && Math.abs(dz - 5.0) <= 2.4;
-    return onRiver && !onB1 && !onB2;
-  }
-  if (id === 'region_6_gerbang_sumpah') {
-    return Math.abs(dx) <= 13.0 && dz >= -14.0 && dz <= 2.0;
   }
   return false;
 }
@@ -123,25 +109,20 @@ function LF_Dunia_jagaBatas(ent, radius) {
   [ent.x, ent.z] = dekat;
 }
 
-// --- Dispatcher builder pulau untuk ke-6 wilayah luar ---
+// --- Dispatcher builder pulau untuk 3 wilayah luar ---
 function LF_Dunia_bangunPulau(wil) {
   switch (wil.id) {
-    case 'region_2_lembah_kabut': LF_Dunia_bangunLembahKabut(wil); return;
-    case 'region_3_reruntuhan': LF_Dunia_bangunReruntuhanRune(wil); return;
-    case 'region_4_jurang_abu': LF_Dunia_bangunJurangAbu(wil); return;
-    case 'region_5_hutan_kristal': LF_Dunia_bangunHutanKristal(wil); return;
-    case 'region_6_gerbang_sumpah': LF_Dunia_bangunGerbangSumpah(wil); return;
-    case 'region_7_altar_bos': LF_Dunia_bangunAltarBos7(wil); return;
+    case 'region_2_sunyi': LF_Dunia_bangunLembahKabut(wil); return;
+    case 'region_3_gema': LF_Dunia_bangunReruntuhanRune(wil); return;
+    case 'region_4_altar': LF_Dunia_bangunAltarBos7(wil); return;
     default: LF_Dunia_bangunLembahKabut(wil);
   }
 }
 
 // Warna batu gapura mengikuti bangunan tiap wilayah: [utama, aksen]
 const LF_Dunia_BATU_GERBANG = {
-  region_1_hutan: [0x87827b, 0x593d2b], region_2_lembah_kabut: [0x7a858c, 0x54616a],
-  region_3_reruntuhan: [0x878b84, 0x5d6658], region_4_jurang_abu: [0x575250, 0x2d2a2c],
-  region_5_hutan_kristal: [0x6a6385, 0x3b354a], region_6_gerbang_sumpah: [0x8c8e8a, 0x5f625c],
-  region_7_altar_bos: [0x5e5969, 0x2d2a2c]
+  region_1_bara: [0x87827b, 0x593d2b], region_2_sunyi: [0x7a858c, 0x54616a],
+  region_3_gema: [0x878b84, 0x5d6658], region_4_altar: [0x2a2626, 0x8a6a1f]
 };
 
 // --- Aura altar dan gerbang ---
@@ -159,7 +140,7 @@ function LF_Dunia_bangunAura(regionId) {
   const sinar = new THREE.Mesh(new THREE.BoxGeometry(0.5, 7, 0.5), mat);
   sinar.position.y = 3.5;
   aura.add(cincin, sinar);
-  const ay = a.regionId === 'region_7_altar_bos' ? 0.98 : (a.regionId === 'region_3_reruntuhan' ? 0.14 : 0.15);
+  const ay = a.regionId === 'region_4_altar' ? 0.98 : 0.15;
   aura.position.set(a.x, ay, a.z);
   aura.visible = false;
   scene.add(aura);
@@ -280,9 +261,9 @@ window.addEventListener('lf:region_unlocked', (e) => {
   LF_Dunia_buka(d.regionId || (g && g.ke));
 });
 
-window.addEventListener('lf:altar_summon_ready', (e) => {
+window.addEventListener('lf:miniboss_summon_ready', (e) => {
   const d = e.detail || {};
-  const a = LF_Dunia_ALTAR_LIST.find(x => x.regionId === d.regionId && x.id === d.altarId);
+  const a = LF_Dunia_ALTAR_LIST.find(x => x.regionId === d.regionId && (x.spawnPointId === d.spawnPointId || x.id === d.spawnPointId));
   if (a) LF_Dunia_siapSummon.add(a.id);
 });
 
