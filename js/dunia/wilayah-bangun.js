@@ -73,23 +73,19 @@ function LF_Dunia_bangunLembahKabut(w) {
   bat.tambahPalet(x, -4.6, z, 34, 4.0, 34, LF_Dunia_PALET.batuKabut);
   bat.tambahPalet(x, -1.8, z, 36.4, 2.2, 36.4, LF_Dunia_PALET.tanahKabut);
 
-  // Medan bertingkat (terraced voxel) 2x2 grid untuk efisiensi & variasi warna
+  // Medan bertingkat (terraced voxel) 2x2 grid — memakai LF_Dunia_tinggiTerasKabut
+  // agar rumput, tanah, tangga batu, properti, dan ketinggian pijakan selalu sama.
   for (let gx = -16; gx <= 16; gx += 2) {
     for (let gz = -16; gz <= 16; gz += 2) {
-      const distBack = Math.max(0, -gz - 2);
-      const isRiver = Math.abs(gx - Math.sin(gz * 0.16) * 2.5) < 2.2 && gz > -8;
-      let h = 0.0;
-      if (!isRiver) {
-        if (distBack > 10 && Math.abs(gx) < 8) h = 2.4;
-        else if (distBack > 6 && Math.abs(gx) < 12) h = 1.6;
-        else if (distBack > 2 && Math.abs(gx) < 14) h = 0.8;
-        else if (Math.abs(gx) > 13 && gz < 4) h = 0.8;
-      }
+      const isRiver = LF_Dunia_sungaiKabut(gx, gz);
       if (isRiver) {
         bat.tambah(x + gx, -0.45, z + gz, 2.02, 0.4, 2.02, 0x3b6e8c);
       } else {
-        bat.tambahPalet(x + gx, h - 0.35, z + gz, 2.02, 0.7 + h, 2.02, LF_Dunia_PALET.tanahKabut);
-        bat.tambahPalet(x + gx, h + 0.04, z + gz, 2.02, 0.18, 2.02, LF_Dunia_PALET.rumputKabut);
+        const h = LF_Dunia_tinggiTerasKabut(gx, gz);
+        // Tanah dari y=-0.8 sampai y=h-0.2; rumput tepat dari h-0.2 sampai h (tanpa z-fighting!)
+        const hTanah = h + 0.6;
+        bat.tambahPalet(x + gx, (h - 1.0) / 2, z + gz, 2.02, hTanah, 2.02, LF_Dunia_PALET.tanahKabut);
+        bat.tambahPalet(x + gx, h - 0.1, z + gz, 2.02, 0.2, 2.02, LF_Dunia_PALET.rumputKabut);
       }
     }
   }
@@ -98,58 +94,76 @@ function LF_Dunia_bangunLembahKabut(w) {
   const pohon = [
     [-13.5, 11.5, 1.0, 'bulat', [0x518c85, 0x67a39b, 0x3f706b]],
     [-11.5, -2.5, 1.05, 'pinus', 0x2f5952],
-    [-12.5, -10.5, 1.0, 'bulat', [0xb59c6b, 0xc9b17f, 0x998256]],
+    [-13.8, -11.5, 1.0, 'bulat', [0xb59c6b, 0xc9b17f, 0x998256]],
     [12.5, 10.5, 1.05, 'pinus', 0x2f5952],
     [13.5, 2.5, 0.95, 'bulat', [0x518c85, 0x67a39b, 0x3f706b]],
     [12.2, -9.5, 1.0, 'bulat', [0xb59c6b, 0xc9b17f, 0x998256]],
-    [-6.2, -13.8, 0.95, 'pinus', 0x2b524c],
+    [-5.8, -14.8, 0.92, 'pinus', 0x2b524c],
     [6.5, -13.5, 0.98, 'bulat', [0x518c85, 0x67a39b, 0x3f706b]]
   ];
   pohon.forEach(([dx, dz, s, jenis, data]) => {
-    const py = dz < -9 ? 1.6 : (dz < -4 ? 0.8 : 0);
+    const py = Math.max(0, LF_Dunia_tinggiTerasKabut(dx, dz));
     if (jenis === 'pinus') LF_Dunia_tambahPinusBatch(bat, x + dx, py, z + dz, s, data);
     else LF_Dunia_tambahPohonBulatBatch(bat, x + dx, py, z + dz, s, data, 0x543c2b);
     addBoxCollider(x + dx, z + dz, 0.9 * s, 0.9 * s);
   });
 
-  // Jalan batu bertingkat menuju gazebo puncak & gerbang timur/utara
-  for (let i = -14; i <= 14; i += 2) {
-    bat.tambahPalet(x + i, 0.08, z + 4, 1.85, 0.14, 2.2, LF_Dunia_PALET.batuKabut);
+  // Jalan batu bertingkat menuju gerbang timur (gate_1_2) & gerbang utara (gate_2_3)
+  for (let i = -14; i <= 16; i += 2) {
+    if (LF_Dunia_sungaiKabut(i, 4)) continue;
+    const py = Math.max(0, LF_Dunia_tinggiTerasKabut(i, 4));
+    bat.tambahPalet(x + i, py + 0.07, z + 4, 1.9, 0.14, 2.2, LF_Dunia_PALET.batuKabut);
   }
-  for (let gz = 2; gz >= -10; gz -= 1.8) {
-    const py = gz < -7 ? 1.6 : (gz < -3 ? 0.8 : 0.1);
-    bat.tambahPalet(x, py + 0.05, z + gz, 2.6, 0.25, 1.7, LF_Dunia_PALET.batuKabut);
+  for (let gz = 2; gz >= -16; gz -= 1.8) {
+    if (LF_Dunia_sungaiKabut(0, gz)) continue;
+    const py = Math.max(0, LF_Dunia_tinggiTerasKabut(0, gz));
+    bat.tambahPalet(x, py + 0.07, z + gz, 2.6, 0.14, 1.85, LF_Dunia_PALET.batuKabut);
+  }
+  // Undakan batu cabang barat menuju Gazebo di teras barat laut
+  for (let gx = -2; gx >= -6; gx -= 1.8) {
+    const py = Math.max(0, LF_Dunia_tinggiTerasKabut(gx, -10.5));
+    bat.tambahPalet(x + gx, py + 0.07, z - 10.5, 1.85, 0.14, 2.2, LF_Dunia_PALET.batuKabut);
   }
   bat.commit({ castShadow: false, receiveShadow: true });
 
-  // Air sungai semi-transparan + air terjun mini
-  scene.add(makeVoxel(4.4, 0.16, 22, 0x6bc4de, x + 0.4, -0.08, z + 4, {
+  // Air sungai semi-transparan + air terjun mini sejajar tepi teras
+  scene.add(makeVoxel(4.6, 0.16, 22, 0x6bc4de, x + 0.4, -0.08, z + 5, {
     tex: 'water', texRepeat: [2, 6], opacity: 0.78, roughness: 0.2, castShadow: false
   }));
-  scene.add(makeVoxel(2.6, 1.1, 0.35, 0xa8e8ff, x - 0.8, 0.25, z - 6.8, {
+  scene.add(makeVoxel(2.6, 1.45, 0.4, 0xa8e8ff, x - 2.3, 0.52, z - 7.8, {
     emissive: 0x4ca8cc, emissiveIntensity: 0.45, opacity: 0.82, castShadow: false
   }));
 
-  // 2 jembatan kayu pendek melintasi sungai
-  scene.add(LF_Dunia_bangunJembatanKayu(x + 1.5, 0.14, z + 4.0, Math.PI / 2, 5.2, 2.8));
-  scene.add(LF_Dunia_bangunJembatanKayu(x - 1.2, 0.2, z - 2.6, Math.PI / 2, 4.8, 2.4));
+  // 2 jembatan kayu pendek melintasi sungai (top dek y = 0.34)
+  scene.add(LF_Dunia_bangunJembatanKayu(x + 1.5, 0.12, z + 4.0, Math.PI / 2, 5.4, 2.8));
+  scene.add(LF_Dunia_bangunJembatanKayu(x - 1.2, 0.12, z - 2.6, Math.PI / 2, 5.0, 2.5));
 
-  // Tiang lentera hangat sepanjang jalur batu
-  [[6.5, 5.8], [-5.2, 5.8], [3.5, -1.2], [-3.8, -5.8], [2.4, -10.5]].forEach(([dx, dz]) => {
-    const py = dz < -9 ? 1.6 : (dz < -4 ? 0.8 : 0);
+  // Collider air sungai di luar dua jembatan agar pemain lewat di atas jembatan
+  for (let gz = -7; gz <= 16; gz += 2) {
+    const onB1 = Math.abs(gz - 4.0) < 1.6;
+    const onB2 = Math.abs(gz + 2.6) < 1.45;
+    if (onB1 || onB2) continue;
+    const cx = Math.sin(gz * 0.16) * 2.5;
+    addBoxCollider(x + cx, z + gz, 3.8, 1.9);
+  }
+
+  // Tiang lentera hangat sepanjang jalur batu (duduk tepat di atas permukaan teras)
+  [[6.5, 5.8], [-5.2, 5.8], [3.5, -1.2], [-3.8, -5.8], [2.4, -13.5]].forEach(([dx, dz]) => {
+    const py = Math.max(0, LF_Dunia_tinggiTerasKabut(dx, dz));
     scene.add(LF_Dunia_bangunTiangLentera(x + dx, py, z + dz, 0xffbe5c));
     addBoxCollider(x + dx, z + dz, 0.45, 0.45);
   });
 
-  // Gazebo batu berlumut di puncak teras
-  scene.add(LF_Dunia_bangunGazebo(x, 2.4, z - 12.6));
-  addBoxCollider(x, z - 12.6, 4.6, 4.6);
+  // Gazebo batu berlumut di teras barat laut (tidak menghalangi gerbang utara gate_2_3!)
+  const gazY = LF_Dunia_tinggiTerasKabut(-8.5, -11.0);
+  scene.add(LF_Dunia_bangunGazebo(x - 8.5, gazY, z - 11.0));
+  addBoxCollider(x - 8.5, z - 11.0, 4.6, 4.6);
 
   // Kabut tipis biru-ungu melayang di atas sungai
   for (let i = 0; i < 6; i++) {
     const c = new THREE.Group();
     c.add(makeVoxel(6.5, 0.8, 3.0, 0xb8c9e8, 0, 0, 0, { castShadow: false, opacity: 0.28 }));
-    c.position.set(x - 14 + i * 6, 1.1 + (i % 2) * 1.4, z - 4 + (i % 3) * 6);
+    c.position.set(x - 14 + i * 6, 1.4 + (i % 2) * 1.4, z - 4 + (i % 3) * 6);
     scene.add(c);
     clouds.push({ mesh: c, speed: 0.2 + (i % 3) * 0.08 });
   }
@@ -209,12 +223,12 @@ function LF_Dunia_bangunReruntuhanRune(w) {
     if (typeof worldAnimProps !== 'undefined') worldAnimProps.push(rs);
   });
 
-  // Lengkungan gapura batu runtuh mengelilingi pelataran
-  scene.add(LF_Dunia_bangunLengkunganRuntuh(x - 10.8, 0, z - 2.0, Math.PI / 2, 5.4, 4.6));
+  // Lengkungan gapura batu runtuh mengelilingi pelataran (gerbang barat lurus melewati lengkungan!)
+  scene.add(LF_Dunia_bangunLengkunganRuntuh(x - 10.8, 0, z, Math.PI / 2, 5.6, 4.6));
   scene.add(LF_Dunia_bangunLengkunganRuntuh(x - 9.5, 0, z - 9.8, Math.PI / 4, 4.6, 4.0));
   scene.add(LF_Dunia_bangunLengkunganRuntuh(x + 10.8, 0, z - 2.2, Math.PI / 2, 5.0, 4.4));
-  addBoxCollider(x - 10.8, z + 0.7, 1.4, 1.4);
-  addBoxCollider(x - 10.8, z - 4.7, 1.4, 1.4);
+  addBoxCollider(x - 10.8, z + 2.8, 1.4, 1.4);
+  addBoxCollider(x - 10.8, z - 2.8, 1.4, 1.4);
   addBoxCollider(x + 10.8, z + 0.3, 1.4, 1.4);
   addBoxCollider(x + 10.8, z - 4.7, 1.4, 1.4);
 
@@ -237,7 +251,7 @@ function LF_Dunia_bangunReruntuhanRune(w) {
 // ---------------------------------------------------------------------------
 // 4. JURANG ABU (region_4_jurang_abu)
 // Dua tebing basal gelap terpisah jurang, jembatan lengkung batu di tengah,
-// retakan lava oranye, batu voxel melayang, anglo api, kristal bara kecil.
+// jembatan batu utara ke gate_4_5, retakan lava oranye, batu voxel melayang.
 // ---------------------------------------------------------------------------
 function LF_Dunia_bangunJurangAbu(w) {
   const [x, z] = w.pusat;
@@ -261,14 +275,35 @@ function LF_Dunia_bangunJurangAbu(w) {
     bat.tambahPalet(x + dx, h1 + 0.9, z + dz, w1 * 0.65, 1.8, w1 * 0.65, LF_Dunia_PALET.basaltGelap);
     addBoxCollider(x + dx, z + dz, w1, w1);
   });
-  // Dek jembatan lengkung batu di tengah jurang
+  // Dek jembatan lengkung batu di tengah jurang (timur-barat)
   for (let bx = -5.2; bx <= 5.2; bx += 1.3) {
     const lengkung = Math.cos((bx / 6.2) * (Math.PI / 2)) * 0.7;
     bat.tambahPalet(x + bx, lengkung - 0.15, z, 1.38, 0.7, 4.6, LF_Dunia_PALET.batuHangat);
-    bat.tambahPalet(x + bx, lengkung + 0.55, z - 2.1, 1.25, 0.75, 0.4, LF_Dunia_PALET.batuHangat);
+    // Sisakan celah di tengah sisi utara untuk jalan menuju gate_4_5
+    if (Math.abs(bx) > 2.4) {
+      bat.tambahPalet(x + bx, lengkung + 0.55, z - 2.1, 1.25, 0.75, 0.4, LF_Dunia_PALET.batuHangat);
+    }
     bat.tambahPalet(x + bx, lengkung + 0.55, z + 2.1, 1.25, 0.75, 0.4, LF_Dunia_PALET.batuHangat);
   }
+  // Jembatan batu kokoh lurus ke utara menuju gate_4_5 (tidak lagi berjalan di atas lava!)
+  bat.tambahPalet(x, -0.32, z - 9.8, 5.6, 1.0, 15.8, LF_Dunia_PALET.batuHangat);
+  bat.tambahPalet(x, -2.5, z - 10.5, 4.8, 3.6, 14.0, LF_Dunia_PALET.basaltGelap);
+  [-2.65, 2.65].forEach(ox => {
+    bat.tambahPalet(x + ox, 0.55, z - 9.8, 0.42, 0.85, 15.8, LF_Dunia_PALET.batuHangat);
+  });
+  // Jalur batu penghubung dari gerbang timur (gate_3_4) menuju jembatan tengah
+  for (let gx = 6; gx <= 16; gx += 2) {
+    bat.tambahPalet(x + gx, 0.11, z, 1.9, 0.14, 3.0, LF_Dunia_PALET.batuHangat);
+  }
   bat.commit({ castShadow: false, receiveShadow: true });
+
+  // Pembatas padat agar pemain tidak jatuh/menembus jurang lava kosong
+  addBoxCollider(x, z + 10.2, 9.6, 15.6);       // jurang selatan jembatan utama
+  addBoxCollider(x - 3.9, z - 10.2, 2.0, 15.6); // celah lava kiri jembatan utara
+  addBoxCollider(x + 3.9, z - 10.2, 2.0, 15.6); // celah lava kanan jembatan utara
+  addBoxCollider(x - 2.65, z - 9.8, 0.55, 15.6); // pagar kiri jembatan utara
+  addBoxCollider(x + 2.65, z - 9.8, 0.55, 15.6); // pagar kanan jembatan utara
+  addBoxCollider(x, z + 2.2, 10.6, 0.55);        // pagar selatan jembatan lengkung
 
   // Retakan bara / lava oranye berpendar di dinding jurang & dasar celah
   scene.add(makeVoxel(9.8, 0.5, 34, 0xff5a1f, x, -4.6, z, { emissive: 0xff4500, emissiveIntensity: 1.5, castShadow: false }));
@@ -278,17 +313,18 @@ function LF_Dunia_bangunJurangAbu(w) {
     }));
   });
 
-  // Batu/pulau voxel kecil melayang di sekitar jurang
-  [[-1.8, 3.4, -8.2, 2.2], [2.4, 2.6, 8.8, 1.8], [-2.5, 4.2, -13.5, 1.4], [3.2, 1.8, -5.5, 1.2]].forEach(([dx, ry, dz, s]) => {
+  // Batu/pulau voxel kecil melayang di pinggir jurang (tidak menghalangi kamera atau gerbang!)
+  [[-9.5, 5.2, -13.5, 2.0], [9.8, 4.6, -12.0, 1.8], [-3.8, 4.8, 12.2, 1.7], [3.6, 4.2, 13.5, 1.4]].forEach(([dx, ry, dz, s]) => {
     const batu = makeVoxel(s, s * 0.85, s, 0x4f4947, x + dx, ry, z + dz, { edges: true });
     batu.userData = { floatingChunk: batu, baseY: ry, phase: dx + dz };
     scene.add(batu);
     if (typeof worldAnimProps !== 'undefined') worldAnimProps.push(batu);
   });
 
-  // Anglo api (brazier) di tepi jembatan
-  [[-6.2, -2.6], [-6.2, 2.6], [6.2, -2.6], [6.2, 2.6]].forEach(([dx, dz]) => {
+  // Anglo api (brazier) di tepi jembatan & tebing utara (di atas batu basal kokoh)
+  [[-6.2, -2.8], [-6.2, 2.8], [6.2, -2.8], [6.2, 2.8], [-6.2, -14.8], [6.2, -14.8]].forEach(([dx, dz]) => {
     const br = buildBrazierVoxel(x + dx, z + dz, 0xff7b24);
+    br.position.y = 0.16;
     scene.add(br);
     braziers.push(br);
     addBoxCollider(x + dx, z + dz, 0.8, 0.8);
@@ -330,12 +366,15 @@ function LF_Dunia_bangunHutanKristal(w) {
       }
     }
   }
-  // Jalan batu menuju gugus kristal raksasa
+  // Jalan batu menuju gugus kristal raksasa & gerbang timur (gate_5_6)
   for (let gz = 14; gz >= -6; gz -= 2) {
     bat.tambahPalet(x, 0.08, z + gz, 3.0, 0.14, 1.9, LF_Dunia_PALET.batuKabut);
   }
   for (let gx = -14; gx <= 14; gx += 2) {
     bat.tambahPalet(x + gx, 0.08, z + 5, 1.9, 0.14, 2.8, LF_Dunia_PALET.batuKabut);
+  }
+  for (let gx = 2; gx <= 16; gx += 2) {
+    bat.tambahPalet(x + gx, 0.08, z, 1.9, 0.14, 3.0, LF_Dunia_PALET.batuKabut);
   }
 
   // Pohon voxel berdaun ungu & biru-toska
@@ -345,7 +384,7 @@ function LF_Dunia_bangunHutanKristal(w) {
     [8.8, -12.8, 1.1, LF_Dunia_PALET.daunUngu],
     [13.2, -7.2, 1.08, LF_Dunia_PALET.daunToska],
     [-13.5, 1.5, 1.05, LF_Dunia_PALET.daunToska],
-    [13.2, 2.2, 1.1, LF_Dunia_PALET.daunUngu],
+    [13.2, 2.6, 1.1, LF_Dunia_PALET.daunUngu],
     [-11.8, 11.5, 1.0, LF_Dunia_PALET.daunUngu],
     [11.5, 11.2, 1.02, LF_Dunia_PALET.daunToska]
   ];
@@ -355,15 +394,21 @@ function LF_Dunia_bangunHutanKristal(w) {
   });
   bat.commit({ castShadow: false, receiveShadow: true });
 
-  // Aliran sungai bercahaya & 2 jembatan kayu pendek
+  // Aliran sungai bercahaya & 2 jembatan kayu pendek (top dek y = 0.36)
   scene.add(makeVoxel(14, 0.16, 4.2, 0x62d9f5, x - 10, -0.05, z + 5, {
     tex: 'water', texRepeat: [5, 1], opacity: 0.78, roughness: 0.18, castShadow: false
   }));
   scene.add(makeVoxel(14, 0.16, 4.2, 0x62d9f5, x + 10, -0.05, z + 5, {
     tex: 'water', texRepeat: [5, 1], opacity: 0.78, roughness: 0.18, castShadow: false
   }));
-  scene.add(LF_Dunia_bangunJembatanKayu(x - 7.5, 0.14, z + 5, 0, 4.6, 2.6));
-  scene.add(LF_Dunia_bangunJembatanKayu(x + 7.5, 0.14, z + 5, 0, 4.6, 2.6));
+  scene.add(LF_Dunia_bangunJembatanKayu(x - 7.5, 0.14, z + 5, 0, 4.8, 2.6));
+  scene.add(LF_Dunia_bangunJembatanKayu(x + 7.5, 0.14, z + 5, 0, 4.8, 2.6));
+
+  // Collider air sungai di luar jalur tengah & dua jembatan kayu
+  addBoxCollider(x - 13.0, z + 5, 7.6, 3.6);
+  addBoxCollider(x - 4.5, z + 5, 2.4, 3.6);
+  addBoxCollider(x + 4.5, z + 5, 2.4, 3.6);
+  addBoxCollider(x + 13.0, z + 5, 7.6, 3.6);
 
   // Landmark utama: gugus kristal raksasa di altar batu rendah
   scene.add(LF_Dunia_bangunKristalRaksasa(x, 0, z - 6.8));
@@ -398,10 +443,15 @@ function LF_Dunia_bangunGerbangSumpah(w) {
 
   // Pelataran atas monumental
   bat.tambahPalet(x, 1.4, z - 6.0, 26, 2.8, 16, LF_Dunia_PALET.batuSumpah);
-  // Tangga batu lebar monumental (7 undakan)
+  // Tangga batu lebar monumental (7 undakan dari dz=8.5 sampai dz=1.9)
   for (let i = 0; i < 7; i++) {
     bat.tambahPalet(x, 0.2 + i * 0.4, z + 8.5 - i * 1.1, 12.2, 0.42, 1.2, LF_Dunia_PALET.batuSumpah);
   }
+  // Jalan batu pelataran depan menghubungkan gate_5_6 (-17.5, +11) <-> tangga <-> gate_6_7 (+17.5, +11)
+  for (let gx = -16; gx <= 16; gx += 2) {
+    bat.tambahPalet(x + gx, 0.06, z + 11.0, 1.92, 0.12, 3.2, LF_Dunia_PALET.batuSumpah);
+  }
+  bat.tambahPalet(x, 0.06, z + 9.4, 6.2, 0.12, 1.4, LF_Dunia_PALET.batuSumpah);
   // Pagar langkan batu di sisi kiri & kanan pelataran atas
   [-12.5, 12.5].forEach(dx => {
     for (let pz = -13; pz <= 1; pz += 2.2) {
@@ -411,19 +461,26 @@ function LF_Dunia_bangunGerbangSumpah(w) {
   });
   bat.commit({ castShadow: false, receiveShadow: true });
 
+  // Pembatas dinding samping/belakang pelataran atas (celah tangga tengah |dx|<6.1 tetap terbuka!)
+  addBoxCollider(x - 13.0, z - 6.0, 1.0, 16.2); // dinding barat pelataran
+  addBoxCollider(x + 13.0, z - 6.0, 1.0, 16.2); // dinding timur pelataran
+  addBoxCollider(x, z - 14.0, 26.2, 1.0);       // dinding belakang pelataran
+  addBoxCollider(x - 9.6, z + 2.0, 6.8, 0.9);   // dinding depan kiri tangga
+  addBoxCollider(x + 9.6, z + 2.0, 6.8, 0.9);   // dinding depan kanan tangga
+
   // Gerbang kuno raksasa tertutup di puncak pelataran
   scene.add(LF_Dunia_bangunGerbangSumpahModel(x, 2.8, z - 10.5, 0));
   addBoxCollider(x - 3.1, z - 10.5, 2.4, 2.4);
   addBoxCollider(x + 3.1, z - 10.5, 2.4, 2.4);
 
-  // 3 pilar soket rune: biru (kiri), emas (tengah-kiri), ungu (kanan)
+  // 3 pilar soket rune tersusun rapi & terlihat jelas dari tangga
   const rCount = typeof Story !== 'undefined' && Story.runes ? Story.runes.length : 3;
-  scene.add(LF_Dunia_bangunPilarSoket(x - 8.5, 2.8, z - 4.2, 0x3ec6ff, rCount >= 1));
-  scene.add(LF_Dunia_bangunPilarSoket(x - 5.2, 2.8, z - 7.8, 0xffbe3b, rCount >= 2));
-  scene.add(LF_Dunia_bangunPilarSoket(x + 8.5, 2.8, z - 5.6, 0xb44cff, rCount >= 3));
-  addBoxCollider(x - 8.5, z - 4.2, 1.6, 1.6);
-  addBoxCollider(x - 5.2, z - 7.8, 1.6, 1.6);
-  addBoxCollider(x + 8.5, z - 5.6, 1.6, 1.6);
+  scene.add(LF_Dunia_bangunPilarSoket(x - 8.8, 2.8, z - 5.2, 0x3ec6ff, rCount >= 1));
+  scene.add(LF_Dunia_bangunPilarSoket(x - 5.2, 2.8, z - 8.4, 0xffbe3b, rCount >= 2));
+  scene.add(LF_Dunia_bangunPilarSoket(x + 8.8, 2.8, z - 5.2, 0xb44cff, rCount >= 3));
+  addBoxCollider(x - 8.8, z - 5.2, 1.6, 1.6);
+  addBoxCollider(x - 5.2, z - 8.4, 1.6, 1.6);
+  addBoxCollider(x + 8.8, z - 5.2, 1.6, 1.6);
 
   // Anglo api mengapit tangga & pelataran
   [[-6.8, 8.8, 0xff9436], [6.8, 8.8, 0xff9436], [-6.8, 1.6, 0xff9436], [6.8, 1.6, 0xff9436]].forEach(([dx, dz, col]) => {
@@ -435,10 +492,12 @@ function LF_Dunia_bangunGerbangSumpah(w) {
     addBoxCollider(x + dx, z + dz, 0.9, 0.9);
   });
 
-  // Lantai batu berukir & akar di dinding
-  scene.add(makeVoxel(6.5, 0.1, 6.5, 0xd4d6d0, x, 2.82, z - 4.2, { tex: 'carved_stone', texRepeat: [2, 2], castShadow: false }));
-  scene.add(buildTwistedRootVoxel(x - 12.6, z + 3.2, 0.5));
-  scene.add(buildTwistedRootVoxel(x + 12.6, z + 3.2, -0.5));
+  // Lantai batu berukir & hiasan sudut pelataran depan yang rapi
+  scene.add(makeVoxel(6.5, 0.08, 6.5, 0xd4d6d0, x, 2.83, z - 4.2, { tex: 'carved_stone', texRepeat: [2, 2], castShadow: false }));
+  [[-12.2, 3.6], [12.2, 3.6], [-10.2, 3.4], [10.2, 3.4]].forEach(([dx, dz], i) => {
+    if (i < 2) scene.add(buildBushVoxel(x + dx, z + dz, 1.0, 0x3b6637));
+    else scene.add(buildFernCluster(x + dx, z + dz, 1.05));
+  });
   LF_Dunia_sebarPartikel(x, z, 20, [0x58e6ff, 0xffd166, 0xc77dff], 28, 1.2, 4.2);
 }
 
@@ -467,16 +526,21 @@ function LF_Dunia_bangunAltarBos7(w) {
       else if (r <= 5.2) bat.tambahPalet(x + gx, 0.48, z + gz, 1.52, 0.96, 1.52, LF_Dunia_PALET.batuAltar);
     }
   }
+  // Jalur batu penghubung dari gerbang barat (gate_6_7) ke cincin arena
+  for (let gx = -16; gx <= -12; gx += 2) {
+    bat.tambahPalet(x + gx, 0.08, z, 1.92, 0.16, 4.0, LF_Dunia_PALET.batuAltar);
+  }
   bat.commit({ castShadow: false, receiveShadow: true });
 
-  // Ukiran rune konsentris di tengah arena
-  scene.add(makeVoxel(4.4, 0.14, 4.4, 0xd470ff, x, 1.0, z, {
+  // Ukiran rune konsentris rata di tengah arena (top y = 1.02)
+  scene.add(makeVoxel(4.4, 0.06, 4.4, 0xd470ff, x, 0.99, z, {
     tex: 'rune_tile_purple', emissive: 0x9b30ff, emissiveIntensity: 1.05, castShadow: false, edges: true
   }));
 
-  // 6 pilar batu retak mengelilingi arena dengan rekahan ungu-merah
-  const sudut = [0, 1, 2, 3, 4, 5].map(i => (i / 6) * Math.PI * 2 + Math.PI / 6);
-  sudut.forEach((a, i) => {
+  // 6 pilar batu retak membingkai retakan utara & meninggalkan pintu barat/selatan terbuka lebar
+  const sudutDeg = [32, 148, 212, 248, 292, 328];
+  sudutDeg.forEach((deg, i) => {
+    const a = (deg * Math.PI) / 180;
     const px = x + Math.cos(a) * 12.2;
     const pz = z + Math.sin(a) * 12.2;
     const warnaPilar = i % 2 === 0 ? 0xc74dff : 0xff427a;
@@ -485,15 +549,15 @@ function LF_Dunia_bangunAltarBos7(w) {
     scene.add(pil);
     if (typeof worldAnimProps !== 'undefined') worldAnimProps.push(pil);
     addBoxCollider(px, pz, 1.6, 1.6);
+  });
 
-    // Anglo api ungu di antara pilar
-    const ba = a + Math.PI / 6;
-    const bx = x + Math.cos(ba) * 10.6;
-    const bz = z + Math.sin(ba) * 10.6;
-    const br = buildBrazierVoxel(bx, bz, 0xc74dff);
+  // 4 anglo api ungu mengapit jalur masuk barat & selatan secara simetris
+  [[-11.8, -3.2], [-11.8, 3.2], [-4.2, 11.4], [4.2, 11.4]].forEach(([dx, dz]) => {
+    const br = buildBrazierVoxel(x + dx, z + dz, 0xc74dff);
+    br.position.y = Math.hypot(dx, dz) <= 11.55 ? 0.28 : 0;
     scene.add(br);
     braziers.push(br);
-    addBoxCollider(bx, bz, 0.8, 0.8);
+    addBoxCollider(x + dx, z + dz, 0.8, 0.8);
   });
 
   // Lentera lantai hangat di tangga masuk selatan
@@ -501,14 +565,14 @@ function LF_Dunia_bangunAltarBos7(w) {
   scene.add(buildFloorLanternVoxel(x + 2.6, z + 13.8));
 
   // Gugusan kristal ungu di tepi arena
-  [[-12.5, 4.5, 0xc77dff], [12.5, 4.5, 0xe08aff], [0, -13.5, 0xc77dff]].forEach(([dx, dz, col]) => {
+  [[12.5, 4.5, 0xe08aff], [12.5, -4.5, 0xc77dff], [0, -13.5, 0xc77dff]].forEach(([dx, dz, col]) => {
     const cr = buildCrystalCluster(x + dx, z + dz, col);
     scene.add(cr);
     crystals.push(cr);
   });
 
   // Retakan kilat merah-ungu dramatis di langit + awan voxel badai
-  const skyRift = buildDimensionalRiftVoxel(x + 2.5, z - 22.0, 10.2, 2.8, 0xff3d77);
+  const skyRift = buildDimensionalRiftVoxel(x + 1.5, z - 22.0, 10.2, 2.6, 0xff3d77);
   scene.add(skyRift);
   if (typeof worldAnimProps !== 'undefined') worldAnimProps.push(skyRift);
 

@@ -187,17 +187,17 @@ const LF_Dunia_GERBANG = [
   },
   {
     id: 'gate_5_6', dari: 'region_5_hutan_kristal', ke: 'region_6_gerbang_sumpah',
-    x: -102, z: -132, jalur: { minX: -120, maxX: -84, minZ: -135, maxZ: -129 },
+    x: -102, z: -126.5, jalur: { minX: -120, maxX: -84, minZ: -135, maxZ: -118 },
     ujung: {
       region_5_hutan_kristal: { x: -118.5, z: -132, luar: [1, 0] },
-      region_6_gerbang_sumpah: { x: -85.5, z: -132, luar: [-1, 0] }
+      region_6_gerbang_sumpah: { x: -85.5, z: -121, luar: [-1, 0] }
     }
   },
   {
     id: 'gate_6_7', dari: 'region_6_gerbang_sumpah', ke: 'region_7_altar_bos',
-    x: -34, z: -132, jalur: { minX: -52, maxX: -16, minZ: -135, maxZ: -129 },
+    x: -34, z: -126.5, jalur: { minX: -52, maxX: -16, minZ: -135, maxZ: -118 },
     ujung: {
-      region_6_gerbang_sumpah: { x: -50.5, z: -132, luar: [1, 0] },
+      region_6_gerbang_sumpah: { x: -50.5, z: -121, luar: [1, 0] },
       region_7_altar_bos: { x: -17.5, z: -132, luar: [-1, 0] }
     }
   }
@@ -216,7 +216,7 @@ const LF_Dunia_ALTAR_LIST = [
   {
     id: 'altar_miniboss_2',
     regionId: 'region_5_hutan_kristal',
-    x: -136, z: -138,
+    x: -136, z: -132,
     warna: 0xc77dff,
     boss: { id: 'miniboss_kristal', nama: 'BAYANGAN KRISTAL II', hp: 420, dmg: 19, skala: 0.85 }
   },
