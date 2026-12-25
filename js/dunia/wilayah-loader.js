@@ -77,9 +77,12 @@ function LF_Dunia_muat(id) {
     if (window.LF_Dunia_ujiGagal === id) throw new Error('Simulasi gagal muat');
     if (w.area) LF_Dunia_bangunPulau(w);
     else { buildWorld(); LF_Dunia_hiasHutanBara(); }
+    LF_Dunia_catatPijakan(baru()); // sebelum balok digabung, agar tiap balok masih utuh
     LF_Optimasi_dunia(baru());
     if (LF_Dunia_altarDi(id)) LF_Dunia_bangunAura(id);
+    const sebelumGerbang = new Set(scene.children);
     LF_Dunia_bangunGerbang(id);
+    LF_Dunia_tambahPijakan(scene.children.filter(o => !sebelumGerbang.has(o)));
   } catch (err) {
     LF_Dunia_buang(baru());
     LF_Dunia_penanda = {};
@@ -106,7 +109,8 @@ function LF_Dunia_tempatkan(x, z, arah) {
   Object.assign(player, { x, z, vx: 0, vz: 0, moveX: 0, moveZ: 0, dodgeTimer: 0, attackTimer: 0, animBlend: 0 });
   player.invuln = Math.max(player.invuln, 1.2);
   if (arah !== undefined) { player.rotY = player.targetRotY = camYaw = arah; }
-  player.y = LF_Dunia_tinggiTanah(x, z);
+  player.y = LF_Dunia_tinggiTanah(x, z, 1.5);
+  if (player.y === null) player.y = LF_Dunia_tinggiTanah(x, z, 6) || 0;
   player.mesh.position.set(x, player.y, z);
   player.mesh.visible = true;
   camTarget.set(x, 0, z);

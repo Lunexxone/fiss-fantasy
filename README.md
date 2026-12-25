@@ -20,6 +20,11 @@ Buka `index.html`. Tidak perlu build.
 ## Riwayat Update
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
+### 25 Desember 2026: Naik balok dan gapura wilayah
+- Pijakan dihitung dari bentuk balok (`js/dunia/pijakan.js`): beda tinggi sampai 1.05 bisa dinaiki, yang lebih tinggi menjadi dinding.
+- Semua gerbang memakai gapura batu searah jalan, dengan warna mengikuti wilayah.
+- Jalan menuju gerbang utara Lembah Kabut diratakan.
+
 ### 25 Desember 2026: Perbaikan tembus blok dan pijakan
 - Raka, musuh, drop, proyektil, dan kamera sekarang mengikuti tinggi pijakan (tangga, jembatan, arena).
 - Lantai dan jalan wilayah jauh tidak lagi menghilang saat kamera diputar.

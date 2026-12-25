@@ -193,11 +193,12 @@ function animate(now) {
     const langkah = Math.max(1, Math.ceil(Math.hypot(tujuanX - awalX, tujuanZ - awalZ) / 0.2));
     player.x = awalX; player.z = awalZ;
     for (let i = 0; i < langkah; i++) {
+      const ax = player.x, az = player.z;
       player.x += (tujuanX - awalX) / langkah;
       player.z += (tujuanZ - awalZ) / langkah;
       resolveCollisions(player, 0.52);
+      LF_Dunia_langkah(player, ax, az);
     }
-    player.y = LF_Dunia_tinggiTanah(player.x, player.z);
 
     // Animasi anggota tubuh Raka dengan blend jalan <-> napas diam
     const u = player.mesh.userData;
@@ -272,7 +273,7 @@ function animate(now) {
     p.life -= dt;
     p.x += p.vx * dt;
     p.z += p.vz * dt;
-    p.mesh.position.set(p.x, LF_Dunia_tinggiTanah(p.x, p.z) + 0.85, p.z);
+    p.mesh.position.set(p.x, (LF_Dunia_tinggiTanah(p.x, p.z) || 0) + 0.85, p.z);
     p.mesh.rotation.y += dt * 7;
 
     const dPlayer = Math.hypot(p.x - player.x, p.z - player.z);
@@ -294,7 +295,7 @@ function animate(now) {
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i];
     d.age += dt;
-    d.mesh.position.y = LF_Dunia_tinggiTanah(d.x, d.z) + 0.48 + Math.sin(d.age * 4) * 0.13;
+    d.mesh.position.y = (LF_Dunia_tinggiTanah(d.x, d.z) || 0) + 0.48 + Math.sin(d.age * 4) * 0.13;
     d.mesh.rotation.y += dt * 2.4;
     const dist = Math.hypot(d.x - player.x, d.z - player.z);
     if (dist < 3.0 && gameState === 'playing') {
