@@ -57,6 +57,13 @@ function drawVoxelPortrait(speaker) {
     px(16, 20, 7, 4, '#58d5e8'); // glass L
     px(25, 20, 7, 4, '#58d5e8'); // glass R
     px(21, 28, 6, 2, '#c97b63');
+  } else if (LF_Cerita_POTRET[speaker]) {
+    const [latar, badan, kepala, mata] = LF_Cerita_POTRET[speaker];
+    px(0, 0, 48, 48, latar);
+    px(9, 33, 30, 15, badan);
+    px(13, 11, 22, 21, kepala);
+    px(17, 19, 4, 4, mata);
+    px(27, 19, 4, 4, mata);
   } else {
     // Golem Anomali
     px(6, 30, 36, 18, '#2c303d');

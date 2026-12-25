@@ -1,13 +1,9 @@
 'use strict';
 
 // Prolog: intro_wake -> raka_bubble -> quest_open -> free_roam (+ lewati prolog)
-const LF_Cerita_MONOLOG = [
-  { speaker: 'RAKA', text: '...Panas. Ada bara yang mendesis di dekatku.' },
-  { speaker: 'RAKA', text: 'Menara pemancar roboh, lalu gelap. Selebihnya aku tidak ingat.' },
-  { speaker: 'RAKA', text: 'Pedang blok ini masih di genggamanku. Berarti aku belum boleh menyerah.' }
-];
-const LF_Cerita_SAPAAN = 'Kau sudah bangun, Pengelana. Bara tua ini belum padam, dan kau pun belum.';
-const LF_Cerita_JAWABAN = 'Temui Tetua Bima di dekat api. Setelah hutan tenang, carilah tiga Rune Lembah, lalu nyalakan Altar Bos di utara. Aku menunggu di sini bila kau ingin bertanya.';
+function LF_Cerita_baris0(key) { return LF_Cerita_NASKAH[key].map(([speaker, text]) => ({ speaker, text })); }
+const LF_Cerita_MONOLOG = LF_Cerita_baris0('intro_wake');
+const LF_Cerita_SAPAAN = LF_Cerita_NASKAH.raka_auto_bubble;
 const LF_Cerita_JUDUL_MISI = 'Bara yang Belum Padam';
 const LF_Cerita_BATAS_BUBBLE = 15; // detik; bubble tidak pernah menahan pemain selamanya
 
@@ -17,7 +13,7 @@ const LF_Cerita_bubble = (() => {
   el.className = 'interactive';
   el.innerHTML = '<div class="lf-cerita-nama">Raka Tua</div><p></p><div class="lf-cerita-opsi"></div>';
   document.getElementById('ui-layer').appendChild(el);
-  [['pertama', 'Apa yang harus kulakukan pertama kali?'], ['sekitar', 'Aku akan memeriksa sekitar dulu.']]
+  [['pertama', LF_Cerita_NASKAH.quest_bara_opsi_pertama], ['sekitar', LF_Cerita_NASKAH.quest_bara_opsi_sekitar]]
     .forEach(([kunci, label], i) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -55,6 +51,8 @@ const LF_Cerita_Intro = {
     this.fase = null;
     this.monologSelesai = false;
     this.baraSiap = false;
+    LF_Cerita_mulaiReboot(false);
+    showChapterBanner('BABAK 1', 'TEPI BARA');
     this.masuk('intro_wake');
     SFX.desisBara();
     Dialogue.start(LF_Cerita_MONOLOG, () => { this.monologSelesai = true; this.cekBangun(); });
@@ -68,14 +66,14 @@ const LF_Cerita_Intro = {
     if (this.fase !== 'raka_bubble') return;
     if (kunci === 'pertama') {
       LF_Cerita_bubble.classList.remove('show');
-      Dialogue.start([{ speaker: RAKA_NPC, text: LF_Cerita_JAWABAN }], () => this.masuk('quest_open'));
+      Dialogue.start(LF_Cerita_baris0('quest_bara_jawab'), () => this.masuk('quest_open'));
     } else {
       this.masuk('quest_open');
     }
   },
 
   bukaMisi() {
-    Story.addClue(`Misi "${LF_Cerita_JUDUL_MISI}": kumpulkan 3 Rune Lembah lalu nyalakan Altar Bos.`);
+    Story.addClue(`Misi "${LF_Cerita_JUDUL_MISI}": periksa jejak di tepi barat.`);
     showChapterBanner('MISI BARU', LF_Cerita_JUDUL_MISI.toUpperCase());
     SFX.chime();
   },
@@ -101,6 +99,7 @@ const LF_Cerita_Intro = {
   // Dipakai tombol Lanjutkan: save lama tidak memutar prolog lagi
   lanjutkan() {
     this.fase = null;
+    LF_Cerita_mulaiReboot(true);
     this.masuk('free_roam');
   }
 };
@@ -131,15 +130,13 @@ function LF_Cerita_update(dt) {
 // Jurnal: status dibaca dari Story, jadi format save tidak berubah
 function LF_Cerita_renderJurnal(wrap) {
   if (LF_Cerita_Intro.fase !== 'quest_open' && LF_Cerita_Intro.fase !== 'free_roam') return;
-  const altar = Story.chapter >= 3 || Story.bossDefeated;
-  const baris = RUNES.map(r => [altar || Story.runes.includes(r.id), `Rune ${r.name}`])
-    .concat([[altar, 'Aktifkan Altar Bos']]);
-  const belumMuncul = ['talk_bima', 'kill_rushers', 'talk_kira', 'collect_cores'].includes(Story.questId);
+  const d = LF_Cerita_state.done;
+  const baris = [[d.jejak, 'Segel I: jejak Tepi Bara'], [d.penjaga, 'Segel II: Penjaga Lembah'],
+    [d.gema, 'Segel III: Gema Retak'], [LF_Cerita_state.akhir, 'Tentukan nasib Inti Retakan']];
   const div = document.createElement('div');
   div.className = 'journal-entry lf-cerita-misi';
   div.innerHTML = `<strong>${LF_Cerita_JUDUL_MISI}</strong><ul>${baris
-    .map(([ok, nama]) => `<li class="${ok ? 'ok' : ''}">${ok ? '■' : '□'} ${nama}</li>`).join('')}</ul>${
-    belumMuncul ? '<small>Rune baru bersinar setelah Balok Inti terkumpul.</small>' : ''}`;
+    .map(([ok, nama]) => `<li class="${ok ? 'ok' : ''}">${ok ? '■' : '□'} ${nama}</li>`).join('')}</ul>`;
   wrap.prepend(div);
 }
 

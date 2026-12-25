@@ -18,6 +18,10 @@ Buka `index.html`. Tidak perlu build.
 - Satu tugas, satu branch, lalu Pull Request ke `main`.
 
 ## Riwayat Update
+
+### 26 Desember 2026: Reboot cerita Fragmentasi Ingatan
+- 4 wilayah cerita (`js/cerita/naskah.js`, `js/cerita/reboot.js`), 3 segel, 2 akhir. Teks masih draf.
+- `wilayah-jembatan.js` dinonaktifkan dari `reboot.js`; aman dihapus oleh Tim Dunia.
 Setiap perubahan dicatat di sini, yang terbaru di paling atas.
 
 ### 25 Desember 2026: Naik balok dan gapura wilayah
